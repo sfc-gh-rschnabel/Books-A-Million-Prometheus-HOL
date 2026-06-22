@@ -1,0 +1,6 @@
+name: prometheus_bam
+channels:
+  - snowflake
+dependencies:
+  - pandas
+  - snowflake-snowpark-python

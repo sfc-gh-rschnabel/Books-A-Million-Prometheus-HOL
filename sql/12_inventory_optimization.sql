@@ -1,0 +1,101 @@
+-- ============================================================
+-- 12_inventory_optimization.sql — DEMAND-DRIVEN REPLENISHMENT
+-- Uses historical demand to predict stockout risk per store/SKU
+-- Addresses the 18% inventory discrepancy pain point
+-- ============================================================
+
+USE ROLE ACCOUNTADMIN;
+USE WAREHOUSE PROMETHEUS_WH;
+USE DATABASE PROMETHEUS_BAM_DB;
+USE SCHEMA ANALYTICS;
+
+-- ============================================================
+-- Average Daily Demand by Store × Item (last 30 days)
+-- ============================================================
+CREATE OR REPLACE VIEW ANALYTICS.V_AVG_DAILY_DEMAND AS
+SELECT
+    STR_NBR,
+    TRIM(ITEM_NBR) AS ITEM_NBR,
+    COUNT(DISTINCT TRANS_DT) AS DAYS_WITH_SALES,
+    SUM(QTY_SOLD) AS TOTAL_UNITS_SOLD,
+    ROUND(SUM(QTY_SOLD) / GREATEST(COUNT(DISTINCT TRANS_DT), 1), 2) AS AVG_DAILY_UNITS,
+    ROUND(SUM(SALE_AMT) / GREATEST(COUNT(DISTINCT TRANS_DT), 1), 2) AS AVG_DAILY_REVENUE
+FROM PROMETHEUS_BAM_DB.RAW_AS400.CSHDET
+WHERE TRANS_TYP = 'S'
+  AND TRANS_DT >= (SELECT MAX(TRANS_DT) - 3000 FROM RAW_AS400.CSHDET)  -- ~last 30 days in YYMMDD
+GROUP BY STR_NBR, TRIM(ITEM_NBR)
+HAVING SUM(QTY_SOLD) > 0;
+
+-- ============================================================
+-- 7-Day Stockout Risk Assessment
+-- ============================================================
+CREATE OR REPLACE VIEW ANALYTICS.V_STOCKOUT_RISK_7D AS
+SELECT
+    inv.STR_NBR AS STORE_NBR,
+    s.STORE_NAME,
+    s.REGION,
+    TRIM(inv.ITEM_NBR) AS ITEM_NBR,
+    i.ITEM_DESC,
+    i.BISAC_CODE,
+    CASE WHEN i.BISAC_CODE LIKE 'FIC%' THEN 'Fiction'
+         WHEN i.BISAC_CODE LIKE 'BIO%' THEN 'Biography'
+         WHEN i.BISAC_CODE LIKE 'SEL%' THEN 'Self-Help'
+         WHEN i.BISAC_CODE LIKE 'JUV%' THEN 'Children/YA'
+         WHEN i.BISAC_CODE LIKE 'REL%' THEN 'Religion/Faithpoint'
+         WHEN i.BISAC_CODE LIKE 'ROM%' THEN 'Romance'
+         WHEN i.BISAC_CODE LIKE 'MYS%' THEN 'Mystery/Thriller'
+         ELSE 'Other' END AS GENRE,
+    inv.QTY_OH AS CURRENT_STOCK,
+    inv.QTY_TRANSIT AS IN_TRANSIT,
+    d.AVG_DAILY_UNITS,
+    ROUND(d.AVG_DAILY_UNITS * 7, 0) AS PROJECTED_7D_DEMAND,
+    inv.QTY_OH + inv.QTY_TRANSIT AS AVAILABLE_SUPPLY,
+    ROUND((inv.QTY_OH + inv.QTY_TRANSIT) / NULLIF(d.AVG_DAILY_UNITS, 0), 1) AS DAYS_OF_SUPPLY,
+    CASE
+        WHEN inv.QTY_OH <= 0 THEN 'OUT_OF_STOCK'
+        WHEN (inv.QTY_OH + inv.QTY_TRANSIT) < d.AVG_DAILY_UNITS * 3 THEN 'CRITICAL'
+        WHEN (inv.QTY_OH + inv.QTY_TRANSIT) < d.AVG_DAILY_UNITS * 7 THEN 'AT_RISK'
+        WHEN (inv.QTY_OH + inv.QTY_TRANSIT) > d.AVG_DAILY_UNITS * 30 THEN 'OVERSTOCK'
+        ELSE 'HEALTHY'
+    END AS RISK_LEVEL,
+    ROUND(d.AVG_DAILY_REVENUE * GREATEST(7 - ((inv.QTY_OH + inv.QTY_TRANSIT) / NULLIF(d.AVG_DAILY_UNITS, 0)), 0), 2)
+        AS REVENUE_AT_RISK_7D
+FROM PROMETHEUS_BAM_DB.RAW_AS400.INVBAL inv
+JOIN ANALYTICS.V_AVG_DAILY_DEMAND d
+    ON inv.STR_NBR = d.STR_NBR AND TRIM(inv.ITEM_NBR) = d.ITEM_NBR
+JOIN PROMETHEUS_BAM_DB.MERCHANDISING.STORES s
+    ON inv.STR_NBR = s.STORE_NBR
+JOIN PROMETHEUS_BAM_DB.MERCHANDISING.ITEM_MASTER i
+    ON TRIM(inv.ITEM_NBR) = i.ITEM_NBR
+WHERE d.AVG_DAILY_UNITS > 0;
+
+-- ============================================================
+-- Replenishment Priority (ranked by revenue at risk)
+-- ============================================================
+CREATE OR REPLACE VIEW ANALYTICS.V_REPLENISHMENT_PRIORITY AS
+SELECT
+    STORE_NBR, STORE_NAME, REGION, ITEM_NBR, ITEM_DESC, GENRE,
+    CURRENT_STOCK, IN_TRANSIT, AVG_DAILY_UNITS, DAYS_OF_SUPPLY,
+    RISK_LEVEL, REVENUE_AT_RISK_7D,
+    ROUND(AVG_DAILY_UNITS * 14 - CURRENT_STOCK - IN_TRANSIT, 0) AS SUGGESTED_ORDER_QTY
+FROM ANALYTICS.V_STOCKOUT_RISK_7D
+WHERE RISK_LEVEL IN ('OUT_OF_STOCK', 'CRITICAL', 'AT_RISK')
+ORDER BY REVENUE_AT_RISK_7D DESC;
+
+-- ============================================================
+-- Inventory Health Summary (for Streamlit KPIs)
+-- ============================================================
+CREATE OR REPLACE VIEW ANALYTICS.V_INVENTORY_HEALTH_SUMMARY AS
+SELECT
+    RISK_LEVEL,
+    COUNT(*) AS SKU_STORE_COMBOS,
+    SUM(REVENUE_AT_RISK_7D) AS TOTAL_REVENUE_AT_RISK,
+    AVG(DAYS_OF_SUPPLY) AS AVG_DAYS_OF_SUPPLY
+FROM ANALYTICS.V_STOCKOUT_RISK_7D
+GROUP BY RISK_LEVEL;
+
+-- Verify
+SELECT RISK_LEVEL, COUNT(*), ROUND(SUM(REVENUE_AT_RISK_7D), 0) AS REVENUE_AT_RISK
+FROM ANALYTICS.V_STOCKOUT_RISK_7D
+GROUP BY RISK_LEVEL
+ORDER BY REVENUE_AT_RISK DESC;

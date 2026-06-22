@@ -1,0 +1,26 @@
+# Snowflake project artifacts
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Secrets
+.env
+credentials.json
+*.key
+*.pem
+
+# Snowflake CLI
+.snowflake/
+
+# Large generated files (keep CSVs in data/)
+*.gz

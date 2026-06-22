@@ -1,0 +1,261 @@
+"STORE_NBR","STORE_NAME","CITY","STATE","REGION","STORE_TYPE","STORE_STATUS","OPEN_DT","SQ_FT"
+1,"BAM! Wilmington NC","Little Rock","TN","Southeast","BAM!","A","2023-04-16",12921
+2,"2nd & Charles Augusta","Charlotte","KS","Mid-South","2ND_CHARLES","A","2019-10-18",18928
+3,"Joe Muggs @ BAM! Nashville","Nashville","FL","Midwest","JOE_MUGGS","A","2019-12-24",26298
+4,"BAM! Augusta","Nashville","AL","East","BAM!","A","2020-09-25",7246
+5,"2nd & Charles Greensboro","Oklahoma City","LA","Southeast","2ND_CHARLES","A","2018-12-12",21205
+6,"Joe Muggs @ BAM! Tampa","Huntsville","MO","Mid-South","JOE_MUGGS","A","2023-11-20",16746
+7,"BAM! Columbia SC","Birmingham","LA","Midwest","BAM!","A","2022-10-07",5718
+8,"2nd & Charles Oklahoma City","Jacksonville","FL","East","2ND_CHARLES","A","2018-01-25",24229
+9,"Joe Muggs @ BAM! Charlotte","Nashville","MS","Southeast","JOE_MUGGS","A","2022-04-26",18851
+10,"BAM! St Louis","Baton Rouge","IN","Mid-South","BAM!","A","2021-09-22",6227
+11,"2nd & Charles Atlanta","St. Louis","MS","Midwest","2ND_CHARLES","A","2023-08-08",24314
+12,"Joe Muggs @ BAM! Nashville","Tampa","TN","East","JOE_MUGGS","A","2023-04-03",19756
+13,"BAM! Wilmington NC","Little Rock","GA","Southeast","BAM!","A","2017-10-02",19582
+14,"2nd & Charles Chattanooga","Louisville","TN","Mid-South","2ND_CHARLES","A","2020-10-25",27217
+15,"Joe Muggs @ BAM! Richmond","Huntsville","TX","Midwest","JOE_MUGGS","A","2023-12-13",8141
+16,"BAM! Cincinnati","Baton Rouge","TN","East","BAM!","A","2020-03-28",8609
+17,"2nd & Charles Indianapolis","Atlanta","GA","Southeast","2ND_CHARLES","A","2019-09-18",17912
+18,"Joe Muggs @ BAM! Huntsville","Columbia","GA","Mid-South","JOE_MUGGS","A","2023-12-20",26621
+19,"BAM! Huntsville","Jacksonville","VA","Midwest","BAM!","A","2016-03-04",27762
+20,"2nd & Charles Raleigh","Columbia","TN","East","2ND_CHARLES","A","2022-09-12",10289
+21,"Joe Muggs @ BAM! Atlanta","Tampa","KS","Southeast","JOE_MUGGS","A","2019-07-13",11717
+22,"BAM! Huntsville","Birmingham","MS","Mid-South","BAM!","A","2021-03-30",25895
+23,"2nd & Charles Louisville","Columbia","KS","Midwest","2ND_CHARLES","A","2024-08-08",19061
+24,"Joe Muggs @ BAM! Nashville","Little Rock","AL","East","JOE_MUGGS","A","2017-12-17",18460
+25,"BAM! Cincinnati","Birmingham","OK","Southeast","BAM!","A","2021-09-23",23661
+26,"2nd & Charles Charlotte","Oklahoma City","MS","Mid-South","2ND_CHARLES","A","2016-05-31",17149
+27,"Joe Muggs @ BAM! Hoover","Louisville","OH","Midwest","JOE_MUGGS","A","2019-04-22",11119
+28,"BAM! Kansas City","Atlanta","AL","East","BAM!","A","2020-09-05",11659
+29,"2nd & Charles Charlotte","Little Rock","OK","Southeast","2ND_CHARLES","A","2022-09-14",7677
+30,"Joe Muggs @ BAM! Huntsville","St. Louis","FL","Mid-South","JOE_MUGGS","A","2017-02-28",13550
+31,"BAM! Huntsville","Oklahoma City","TX","Midwest","BAM!","A","2021-05-03",10613
+32,"2nd & Charles Raleigh","Jacksonville","OK","East","2ND_CHARLES","A","2019-05-05",4032
+33,"Joe Muggs @ BAM! Huntsville","Baton Rouge","IN","Southeast","JOE_MUGGS","A","2021-07-20",9602
+34,"BAM! Miami","Louisville","AL","Mid-South","BAM!","A","2017-03-22",24243
+35,"2nd & Charles Charlotte","Oklahoma City","AL","Midwest","2ND_CHARLES","A","2017-12-18",10769
+36,"Joe Muggs @ BAM! Atlanta","Louisville","OH","East","JOE_MUGGS","A","2022-06-17",29460
+37,"BAM! Greensboro","Atlanta","IN","Southeast","BAM!","A","2022-08-11",5546
+38,"2nd & Charles Richmond","Columbia","TN","Mid-South","2ND_CHARLES","A","2024-08-02",25395
+39,"Joe Muggs @ BAM! Louisville","Baton Rouge","OH","Midwest","JOE_MUGGS","A","2019-11-05",6082
+40,"BAM! Hoover","Oklahoma City","LA","East","BAM!","A","2016-09-04",8334
+41,"2nd & Charles Charlotte","Richmond","TN","Southeast","2ND_CHARLES","A","2016-11-09",15056
+42,"Joe Muggs @ BAM! Charlotte","Richmond","MS","Mid-South","JOE_MUGGS","A","2018-11-22",16694
+43,"BAM! Richmond","Birmingham","LA","Midwest","BAM!","A","2016-10-31",22633
+44,"2nd & Charles Cincinnati","St. Louis","OH","East","2ND_CHARLES","A","2020-03-12",14126
+45,"Joe Muggs @ BAM! Jacksonville","Tampa","LA","Southeast","JOE_MUGGS","A","2021-08-04",28077
+46,"BAM! Richmond","Indianapolis","VA","Mid-South","BAM!","A","2020-11-18",10197
+47,"2nd & Charles Chattanooga","Birmingham","TX","Midwest","2ND_CHARLES","A","2024-06-18",19741
+48,"Joe Muggs @ BAM! Hoover","Birmingham","KY","East","JOE_MUGGS","A","2023-02-04",10675
+49,"BAM! St Louis","Baton Rouge","OK","Southeast","BAM!","A","2019-01-01",8568
+50,"2nd & Charles Cincinnati","Oklahoma City","KY","Mid-South","2ND_CHARLES","A","2024-12-08",21466
+51,"Joe Muggs @ BAM! Charlotte","Baton Rouge","FL","Midwest","JOE_MUGGS","A","2019-05-20",26839
+52,"BAM! New Orleans","Richmond","IN","East","BAM!","A","2024-02-18",15933
+53,"2nd & Charles Indianapolis","Charlotte","GA","Southeast","2ND_CHARLES","A","2023-12-02",8125
+54,"Joe Muggs @ BAM! Montgomery","Huntsville","IN","Mid-South","JOE_MUGGS","A","2018-03-01",28252
+55,"BAM! Lexington","Indianapolis","VA","Midwest","BAM!","A","2023-08-31",15892
+56,"2nd & Charles Birmingham","Richmond","FL","East","2ND_CHARLES","A","2024-09-13",23557
+57,"Joe Muggs @ BAM! Louisville","Huntsville","MS","Southeast","JOE_MUGGS","A","2023-09-21",15321
+58,"BAM! Chattanooga","Huntsville","TN","Mid-South","BAM!","A","2017-04-25",8091
+59,"2nd & Charles Jacksonville","Nashville","OK","Midwest","2ND_CHARLES","A","2016-08-26",7599
+60,"Joe Muggs @ BAM! Huntsville","Birmingham","AL","East","JOE_MUGGS","A","2017-02-14",23715
+61,"BAM! Montgomery","Tampa","TN","Southeast","BAM!","A","2018-04-03",19659
+62,"2nd & Charles Baton Rouge","Indianapolis","AL","Mid-South","2ND_CHARLES","A","2024-07-17",4311
+63,"Joe Muggs @ BAM! Hoover","Nashville","VA","Midwest","JOE_MUGGS","A","2022-05-07",26344
+64,"BAM! Augusta","Atlanta","AL","East","BAM!","A","2019-10-19",14446
+65,"2nd & Charles Memphis","Richmond","TN","Southeast","2ND_CHARLES","A","2016-05-08",6936
+66,"Joe Muggs @ BAM! Richmond","Little Rock","AR","Mid-South","JOE_MUGGS","A","2018-08-25",7658
+67,"BAM! New Orleans","Oklahoma City","AL","Midwest","BAM!","A","2024-07-11",28288
+68,"2nd & Charles Cincinnati","Nashville","NC","East","2ND_CHARLES","A","2021-01-28",18201
+69,"Joe Muggs @ BAM! Atlanta","Louisville","OH","Southeast","JOE_MUGGS","A","2016-09-18",4803
+70,"BAM! Columbia SC","Birmingham","AL","Mid-South","BAM!","A","2018-03-10",5672
+71,"2nd & Charles Oklahoma City","Jacksonville","KY","Midwest","2ND_CHARLES","A","2017-04-21",23931
+72,"Joe Muggs @ BAM! Atlanta","Columbia","GA","East","JOE_MUGGS","A","2019-07-18",26762
+73,"BAM! Tampa","Baton Rouge","KY","Southeast","BAM!","A","2019-04-14",23629
+74,"2nd & Charles Charlotte","Birmingham","MS","Mid-South","2ND_CHARLES","A","2024-01-31",16717
+75,"Joe Muggs @ BAM! Montgomery","Oklahoma City","AL","Midwest","JOE_MUGGS","A","2020-05-25",24818
+76,"BAM! Nashville","Jacksonville","VA","East","BAM!","A","2018-05-11",15216
+77,"2nd & Charles Indianapolis","Richmond","VA","Southeast","2ND_CHARLES","A","2018-01-28",26464
+78,"Joe Muggs @ BAM! Charlotte","Atlanta","GA","Mid-South","JOE_MUGGS","A","2017-11-26",23174
+79,"BAM! Wilmington NC","Huntsville","KY","Midwest","BAM!","A","2024-08-13",25126
+80,"2nd & Charles Knoxville","Columbia","VA","East","2ND_CHARLES","A","2017-05-13",8906
+81,"Joe Muggs @ BAM! Charlotte","St. Louis","KY","Southeast","JOE_MUGGS","A","2016-03-31",8358
+82,"BAM! Knoxville","Indianapolis","VA","Mid-South","BAM!","A","2019-04-25",20122
+83,"2nd & Charles Atlanta","Jacksonville","TN","Midwest","2ND_CHARLES","A","2019-08-13",28584
+84,"Joe Muggs @ BAM! Montgomery","Nashville","GA","East","JOE_MUGGS","A","2019-03-27",24329
+85,"BAM! Little Rock","Louisville","LA","Southeast","BAM!","A","2019-08-01",13255
+86,"2nd & Charles Indianapolis","Birmingham","TN","Mid-South","2ND_CHARLES","A","2024-05-27",13545
+87,"Joe Muggs @ BAM! Jacksonville","Louisville","GA","Midwest","JOE_MUGGS","A","2023-05-16",16164
+88,"BAM! Raleigh","Atlanta","FL","East","BAM!","A","2019-02-07",10057
+89,"2nd & Charles St Louis","Indianapolis","VA","Southeast","2ND_CHARLES","A","2016-05-30",14994
+90,"Joe Muggs @ BAM! Louisville","Charlotte","MS","Mid-South","JOE_MUGGS","A","2024-12-16",7648
+91,"BAM! Tampa","Jacksonville","KS","Midwest","BAM!","A","2022-01-29",4161
+92,"2nd & Charles Richmond","Richmond","GA","East","2ND_CHARLES","A","2017-12-19",26972
+93,"Joe Muggs @ BAM! Louisville","St. Louis","TN","Southeast","JOE_MUGGS","A","2016-02-05",7057
+94,"BAM! Lexington","Little Rock","MS","Mid-South","BAM!","A","2022-03-31",17145
+95,"2nd & Charles Savannah","Richmond","AR","Midwest","2ND_CHARLES","A","2021-01-24",12817
+96,"Joe Muggs @ BAM! Atlanta","Nashville","TX","East","JOE_MUGGS","A","2023-01-24",29161
+97,"BAM! Little Rock","Jacksonville","LA","Southeast","BAM!","A","2018-08-13",9127
+98,"2nd & Charles Oklahoma City","Indianapolis","AR","Mid-South","2ND_CHARLES","A","2017-05-10",9980
+99,"Joe Muggs @ BAM! Tampa","Oklahoma City","VA","Midwest","JOE_MUGGS","A","2023-05-08",29356
+100,"BAM! Raleigh","Charlotte","KS","East","BAM!","A","2023-06-21",5598
+101,"2nd & Charles Augusta","Jacksonville","FL","Southeast","2ND_CHARLES","A","2019-03-09",22820
+102,"Joe Muggs @ BAM! Huntsville","Atlanta","IN","Mid-South","JOE_MUGGS","A","2016-09-09",5467
+103,"BAM! Little Rock","Nashville","KS","Midwest","BAM!","A","2024-03-22",16810
+104,"2nd & Charles Raleigh","Richmond","TN","East","2ND_CHARLES","A","2019-04-23",6298
+105,"Joe Muggs @ BAM! Jacksonville","St. Louis","TX","Southeast","JOE_MUGGS","A","2022-10-04",10318
+106,"BAM! Montgomery","Little Rock","LA","Mid-South","BAM!","A","2016-12-19",18733
+107,"2nd & Charles Augusta","Richmond","NC","Midwest","2ND_CHARLES","A","2017-03-17",18607
+108,"Joe Muggs @ BAM! Montgomery","St. Louis","SC","East","JOE_MUGGS","A","2019-11-15",5436
+109,"BAM! Indianapolis","Nashville","MS","Southeast","BAM!","A","2023-07-11",14372
+110,"2nd & Charles Baton Rouge","Little Rock","NC","Mid-South","2ND_CHARLES","A","2024-02-24",23122
+111,"Joe Muggs @ BAM! Nashville","Louisville","VA","Midwest","JOE_MUGGS","A","2023-08-29",23369
+112,"BAM! Atlanta","Atlanta","NC","East","BAM!","A","2024-11-26",12524
+113,"2nd & Charles Richmond","Nashville","OH","Southeast","2ND_CHARLES","A","2021-05-25",14735
+114,"Joe Muggs @ BAM! Richmond","Louisville","AL","Mid-South","JOE_MUGGS","A","2017-06-03",24979
+115,"BAM! Lexington","Indianapolis","SC","Midwest","BAM!","A","2022-01-12",14666
+116,"2nd & Charles Memphis","Nashville","KS","East","2ND_CHARLES","A","2019-01-10",23330
+117,"Joe Muggs @ BAM! Louisville","St. Louis","AR","Southeast","JOE_MUGGS","A","2021-08-19",23834
+118,"BAM! Columbia SC","St. Louis","SC","Mid-South","BAM!","A","2024-03-14",25990
+119,"2nd & Charles Indianapolis","Tampa","KY","Midwest","2ND_CHARLES","A","2024-11-14",26719
+120,"Joe Muggs @ BAM! Charlotte","Huntsville","AR","East","JOE_MUGGS","A","2016-07-09",20317
+121,"BAM! Huntsville","Richmond","MO","Southeast","BAM!","A","2023-05-11",23090
+122,"2nd & Charles Atlanta","Indianapolis","FL","Mid-South","2ND_CHARLES","A","2022-06-13",29039
+123,"Joe Muggs @ BAM! Atlanta","Oklahoma City","AL","Midwest","JOE_MUGGS","A","2020-01-20",13914
+124,"BAM! Montgomery","Baton Rouge","MO","East","BAM!","A","2023-03-07",8751
+125,"2nd & Charles Greensboro","Atlanta","VA","Southeast","2ND_CHARLES","A","2024-05-16",22224
+126,"Joe Muggs @ BAM! Jacksonville","Tampa","VA","Mid-South","JOE_MUGGS","A","2018-03-16",27741
+127,"BAM! Atlanta","Tampa","FL","Midwest","BAM!","A","2019-03-27",26318
+128,"2nd & Charles St Louis","Little Rock","AL","East","2ND_CHARLES","A","2019-05-14",19366
+129,"Joe Muggs @ BAM! Montgomery","Atlanta","FL","Southeast","JOE_MUGGS","A","2021-12-14",22283
+130,"BAM! Hoover","Charlotte","SC","Mid-South","BAM!","A","2022-10-07",13354
+131,"2nd & Charles Tampa","Jacksonville","TN","Midwest","2ND_CHARLES","A","2022-01-23",11220
+132,"Joe Muggs @ BAM! Montgomery","Louisville","TN","East","JOE_MUGGS","A","2019-02-18",26266
+133,"BAM! Chattanooga","Huntsville","FL","Southeast","BAM!","A","2022-08-31",20794
+134,"2nd & Charles Cincinnati","Columbia","TN","Mid-South","2ND_CHARLES","A","2018-09-17",24459
+135,"Joe Muggs @ BAM! Jacksonville","Little Rock","GA","Midwest","JOE_MUGGS","A","2016-04-29",14259
+136,"BAM! Montgomery","Jacksonville","FL","East","BAM!","A","2017-04-12",12350
+137,"2nd & Charles Charlotte","Birmingham","TN","Southeast","2ND_CHARLES","A","2019-12-06",10572
+138,"Joe Muggs @ BAM! Montgomery","St. Louis","VA","Mid-South","JOE_MUGGS","A","2024-04-22",5716
+139,"BAM! Wilmington NC","Jacksonville","KS","Midwest","BAM!","A","2022-05-10",27059
+140,"2nd & Charles Baton Rouge","Charlotte","LA","East","2ND_CHARLES","A","2021-09-17",27096
+141,"Joe Muggs @ BAM! Nashville","Nashville","GA","Southeast","JOE_MUGGS","A","2017-01-01",20936
+142,"BAM! Hoover","Atlanta","IN","Mid-South","BAM!","A","2016-07-12",29965
+143,"2nd & Charles Baton Rouge","Little Rock","OH","Midwest","2ND_CHARLES","A","2020-04-02",16251
+144,"Joe Muggs @ BAM! Atlanta","Indianapolis","OH","East","JOE_MUGGS","A","2021-01-10",23441
+145,"BAM! Jacksonville","Atlanta","FL","Southeast","BAM!","A","2018-12-05",10714
+146,"2nd & Charles Chattanooga","Richmond","AR","Mid-South","2ND_CHARLES","A","2023-09-29",11489
+147,"Joe Muggs @ BAM! Richmond","Huntsville","OK","Midwest","JOE_MUGGS","A","2019-07-12",28600
+148,"BAM! Raleigh","Nashville","LA","East","BAM!","A","2018-08-17",6899
+149,"2nd & Charles Richmond","Louisville","FL","Southeast","2ND_CHARLES","A","2019-06-26",26891
+150,"Joe Muggs @ BAM! Jacksonville","Louisville","TN","Mid-South","JOE_MUGGS","A","2022-12-15",24641
+151,"BAM! Nashville","Atlanta","TN","Midwest","BAM!","A","2018-01-21",24430
+152,"2nd & Charles Cincinnati","Huntsville","AL","East","2ND_CHARLES","A","2020-08-23",9318
+153,"Joe Muggs @ BAM! Jacksonville","Birmingham","TN","Southeast","JOE_MUGGS","A","2024-03-18",20872
+154,"BAM! Wilmington NC","Baton Rouge","FL","Mid-South","BAM!","A","2020-01-25",6783
+155,"2nd & Charles Raleigh","Little Rock","TX","Midwest","2ND_CHARLES","A","2018-03-29",22205
+156,"Joe Muggs @ BAM! Tampa","Baton Rouge","AR","East","JOE_MUGGS","A","2018-06-27",17311
+157,"BAM! Indianapolis","Nashville","AR","Southeast","BAM!","A","2023-02-06",16274
+158,"2nd & Charles Oklahoma City","Richmond","LA","Mid-South","2ND_CHARLES","A","2024-12-13",8660
+159,"Joe Muggs @ BAM! Huntsville","Oklahoma City","TN","Midwest","JOE_MUGGS","A","2022-06-11",10980
+160,"BAM! Atlanta","Jacksonville","AL","East","BAM!","A","2020-07-06",22065
+161,"2nd & Charles Nashville","Birmingham","TN","Southeast","2ND_CHARLES","A","2022-05-12",26871
+162,"Joe Muggs @ BAM! Montgomery","St. Louis","TN","Mid-South","JOE_MUGGS","A","2024-08-31",25887
+163,"BAM! Tampa","Baton Rouge","AR","Midwest","BAM!","A","2018-08-01",6097
+164,"2nd & Charles Tampa","Huntsville","AR","East","2ND_CHARLES","A","2023-11-11",29722
+165,"Joe Muggs @ BAM! Tampa","Nashville","AL","Southeast","JOE_MUGGS","A","2019-01-23",7146
+166,"BAM! Savannah","Louisville","TN","Mid-South","BAM!","A","2024-04-04",26876
+167,"2nd & Charles Louisville","Little Rock","TX","Midwest","2ND_CHARLES","A","2020-11-19",8337
+168,"Joe Muggs @ BAM! Charlotte","Little Rock","KY","East","JOE_MUGGS","A","2019-07-12",16001
+169,"BAM! Nashville","Baton Rouge","AL","Southeast","BAM!","A","2022-07-24",17575
+170,"2nd & Charles Jacksonville","Tampa","OH","Mid-South","2ND_CHARLES","A","2021-03-21",23786
+171,"Joe Muggs @ BAM! Nashville","Tampa","KY","Midwest","JOE_MUGGS","A","2021-04-04",21268
+172,"BAM! Macon","Charlotte","AL","East","BAM!","A","2019-12-30",29943
+173,"2nd & Charles Raleigh","Jacksonville","GA","Southeast","2ND_CHARLES","A","2017-12-08",10497
+174,"Joe Muggs @ BAM! Huntsville","Atlanta","VA","Mid-South","JOE_MUGGS","A","2016-09-26",20613
+175,"BAM! Greensboro","Oklahoma City","MS","Midwest","BAM!","A","2020-11-21",24979
+176,"2nd & Charles Nashville","Louisville","KY","East","2ND_CHARLES","A","2016-10-03",8994
+177,"Joe Muggs @ BAM! Nashville","Birmingham","TN","Southeast","JOE_MUGGS","A","2022-02-16",24131
+178,"BAM! Mobile","Huntsville","AL","Mid-South","BAM!","A","2023-01-23",4976
+179,"2nd & Charles Raleigh","Baton Rouge","KS","Midwest","2ND_CHARLES","A","2017-01-28",12918
+180,"Joe Muggs @ BAM! Tampa","Nashville","TN","East","JOE_MUGGS","A","2022-02-01",9148
+181,"BAM! Atlanta","Richmond","MO","Southeast","BAM!","A","2021-01-14",23759
+182,"2nd & Charles Raleigh","Baton Rouge","LA","Mid-South","2ND_CHARLES","A","2019-04-30",7719
+183,"Joe Muggs @ BAM! Atlanta","Birmingham","VA","Midwest","JOE_MUGGS","A","2017-04-13",21810
+184,"BAM! Columbia SC","Richmond","VA","East","BAM!","A","2022-09-05",11718
+185,"2nd & Charles Louisville","Richmond","FL","Southeast","2ND_CHARLES","A","2019-10-13",10156
+186,"Joe Muggs @ BAM! Jacksonville","Baton Rouge","MS","Mid-South","JOE_MUGGS","A","2016-03-09",4396
+187,"BAM! Miami","Oklahoma City","NC","Midwest","BAM!","A","2021-12-20",29432
+188,"2nd & Charles Raleigh","Charlotte","AR","East","2ND_CHARLES","A","2022-04-02",16959
+189,"Joe Muggs @ BAM! Louisville","Jacksonville","TN","Southeast","JOE_MUGGS","A","2018-02-26",26653
+190,"BAM! Indianapolis","Little Rock","FL","Mid-South","BAM!","A","2019-07-11",20721
+191,"2nd & Charles Knoxville","Indianapolis","TX","Midwest","2ND_CHARLES","A","2016-09-26",17227
+192,"Joe Muggs @ BAM! Tampa","Birmingham","AL","East","JOE_MUGGS","A","2018-05-22",13312
+193,"BAM! Orlando","St. Louis","FL","Southeast","BAM!","A","2020-08-25",22986
+194,"2nd & Charles Baton Rouge","Oklahoma City","FL","Mid-South","2ND_CHARLES","A","2021-07-16",27919
+195,"Joe Muggs @ BAM! Montgomery","Indianapolis","FL","Midwest","JOE_MUGGS","A","2020-01-08",14034
+196,"BAM! Wilmington NC","Charlotte","SC","East","BAM!","A","2020-10-09",14708
+197,"2nd & Charles Oklahoma City","Columbia","FL","Southeast","2ND_CHARLES","A","2016-09-11",25637
+198,"Joe Muggs @ BAM! Atlanta","Baton Rouge","TN","Mid-South","JOE_MUGGS","A","2020-05-06",26115
+199,"BAM! Tampa","Birmingham","FL","Midwest","BAM!","A","2023-11-20",24421
+200,"2nd & Charles St Louis","Indianapolis","TN","East","2ND_CHARLES","A","2022-06-29",23225
+201,"Joe Muggs @ BAM! Hoover","Oklahoma City","KY","Southeast","JOE_MUGGS","A","2020-09-25",14363
+202,"BAM! Indianapolis","Little Rock","FL","Mid-South","BAM!","A","2018-05-02",25470
+203,"2nd & Charles St Louis","Oklahoma City","OK","Midwest","2ND_CHARLES","A","2018-10-10",7158
+204,"Joe Muggs @ BAM! Jacksonville","Tampa","SC","East","JOE_MUGGS","A","2022-01-03",6910
+205,"BAM! Knoxville","Indianapolis","OK","Southeast","BAM!","A","2016-07-11",19004
+206,"2nd & Charles Baton Rouge","Little Rock","TN","Mid-South","2ND_CHARLES","A","2022-05-09",13083
+207,"Joe Muggs @ BAM! Nashville","Baton Rouge","AR","Midwest","JOE_MUGGS","A","2021-08-25",20302
+208,"BAM! Jacksonville","Jacksonville","FL","East","BAM!","A","2017-01-05",7905
+209,"2nd & Charles Greensboro","Baton Rouge","AR","Southeast","2ND_CHARLES","A","2024-04-23",12496
+210,"Joe Muggs @ BAM! Tampa","Nashville","MO","Mid-South","JOE_MUGGS","A","2016-12-13",25719
+211,"BAM! Tampa","Louisville","KS","Midwest","BAM!","A","2020-02-13",24940
+212,"2nd & Charles Richmond","Jacksonville","AL","East","2ND_CHARLES","A","2019-03-02",8408
+213,"Joe Muggs @ BAM! Charlotte","Huntsville","AR","Southeast","JOE_MUGGS","A","2020-04-23",5115
+214,"BAM! Oklahoma City","Richmond","IN","Mid-South","BAM!","A","2024-02-23",4430
+215,"2nd & Charles Louisville","Tampa","LA","Midwest","2ND_CHARLES","A","2019-03-20",12355
+216,"Joe Muggs @ BAM! Richmond","Louisville","AL","East","JOE_MUGGS","A","2018-12-12",7083
+217,"BAM! Macon","Nashville","SC","Southeast","BAM!","A","2023-09-01",26795
+218,"2nd & Charles Indianapolis","Indianapolis","TN","Mid-South","2ND_CHARLES","A","2016-07-28",12737
+219,"Joe Muggs @ BAM! Richmond","Oklahoma City","LA","Midwest","JOE_MUGGS","A","2022-10-25",25700
+220,"BAM! Kansas City","Little Rock","GA","East","BAM!","A","2020-11-18",24321
+221,"2nd & Charles Augusta","Birmingham","GA","Southeast","2ND_CHARLES","A","2017-03-21",21332
+222,"Joe Muggs @ BAM! Richmond","Richmond","KS","Mid-South","JOE_MUGGS","A","2021-02-17",8055
+223,"BAM! Columbia SC","Little Rock","OK","Midwest","BAM!","A","2018-07-23",9063
+224,"2nd & Charles Chattanooga","Baton Rouge","OK","East","2ND_CHARLES","A","2020-07-27",27046
+225,"Joe Muggs @ BAM! Tampa","Huntsville","TN","Southeast","JOE_MUGGS","A","2020-09-17",29662
+226,"BAM! Tampa","Atlanta","SC","Mid-South","BAM!","A","2018-12-13",18742
+227,"2nd & Charles Augusta","Louisville","VA","Midwest","2ND_CHARLES","A","2018-11-26",22486
+228,"Joe Muggs @ BAM! Huntsville","Columbia","FL","East","JOE_MUGGS","A","2016-06-18",19433
+229,"BAM! Orlando","Oklahoma City","MS","Southeast","BAM!","A","2024-11-17",8668
+230,"2nd & Charles Greensboro","Columbia","GA","Mid-South","2ND_CHARLES","A","2022-01-28",14538
+231,"Joe Muggs @ BAM! Charlotte","Jacksonville","NC","Midwest","JOE_MUGGS","A","2017-03-19",24004
+232,"BAM! Oklahoma City","Charlotte","KS","East","BAM!","A","2019-09-29",27061
+233,"2nd & Charles Raleigh","Jacksonville","FL","Southeast","2ND_CHARLES","A","2022-08-21",12559
+234,"Joe Muggs @ BAM! Richmond","Huntsville","OH","Mid-South","JOE_MUGGS","A","2016-02-13",12246
+235,"BAM! New Orleans","St. Louis","AR","Midwest","BAM!","A","2021-12-23",29068
+236,"2nd & Charles Chattanooga","St. Louis","GA","East","2ND_CHARLES","A","2022-01-15",8268
+237,"Joe Muggs @ BAM! Huntsville","Indianapolis","MO","Southeast","JOE_MUGGS","A","2023-08-26",6340
+238,"BAM! Mobile","Indianapolis","AR","Mid-South","BAM!","A","2016-10-25",28092
+239,"2nd & Charles Jacksonville","Tampa","IN","Midwest","2ND_CHARLES","A","2019-08-28",8355
+240,"Joe Muggs @ BAM! Jacksonville","Nashville","MS","East","JOE_MUGGS","A","2021-09-29",27729
+241,"BAM! Hoover","St. Louis","FL","Southeast","BAM!","A","2017-03-14",11812
+242,"2nd & Charles Cincinnati","Huntsville","MS","Mid-South","2ND_CHARLES","A","2023-11-27",18747
+243,"Joe Muggs @ BAM! Nashville","St. Louis","AL","Midwest","JOE_MUGGS","A","2018-02-16",20078
+244,"BAM! Columbia SC","Louisville","TN","East","BAM!","A","2022-05-04",26574
+245,"2nd & Charles Memphis","Baton Rouge","MS","Southeast","2ND_CHARLES","A","2020-05-14",4446
+246,"Joe Muggs @ BAM! Louisville","Huntsville","OH","Mid-South","JOE_MUGGS","A","2016-10-08",12237
+247,"BAM! Hoover","Jacksonville","SC","Midwest","BAM!","A","2019-06-16",11078
+248,"2nd & Charles Atlanta","Columbia","KS","East","2ND_CHARLES","A","2024-07-15",11353
+249,"Joe Muggs @ BAM! Richmond","Baton Rouge","MS","Southeast","JOE_MUGGS","A","2020-09-22",13661
+250,"BAM! Cincinnati","Jacksonville","LA","Mid-South","BAM!","A","2018-10-11",12298
+251,"2nd & Charles Oklahoma City","Jacksonville","KY","Midwest","2ND_CHARLES","A","2022-12-07",20048
+252,"Joe Muggs @ BAM! Hoover","Charlotte","MS","East","JOE_MUGGS","A","2023-05-13",19383
+253,"BAM! Huntsville","Columbia","TN","Southeast","BAM!","A","2020-04-15",16179
+254,"2nd & Charles Memphis","Birmingham","LA","Mid-South","2ND_CHARLES","A","2018-03-22",29642
+255,"Joe Muggs @ BAM! Tampa","Indianapolis","TX","Midwest","JOE_MUGGS","A","2023-02-05",19530
+256,"BAM! Tampa","Louisville","AL","East","BAM!","A","2019-04-01",28277
+257,"2nd & Charles Richmond","Jacksonville","AR","Southeast","2ND_CHARLES","A","2024-02-03",10148
+258,"Joe Muggs @ BAM! Tampa","Indianapolis","LA","Mid-South","JOE_MUGGS","A","2017-08-15",27608
+259,"BAM! Tampa","Louisville","IN","Midwest","BAM!","A","2024-05-27",8265
+260,"2nd & Charles Tampa","Nashville","OK","East","2ND_CHARLES","A","2021-04-06",28758

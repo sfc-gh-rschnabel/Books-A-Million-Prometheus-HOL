@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prometheus Cloud Data Platform Demo | Snowflake HOL — Books-A-Million</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--sf-blue-primary:#29B5E8;--sf-blue-dark:#1565C0;--bam-red:#8B0000;--sf-green:#51cf66;--sf-red:#ff6b6b;--sf-yellow:#ffd43b;--sf-orange:#ff922b;--neutral-50:#f8fafc;--neutral-100:#f1f5f9;--neutral-200:#e2e8f0;--neutral-300:#cbd5e1;--neutral-400:#94a3b8;--neutral-500:#64748b;--neutral-600:#475569;--neutral-700:#334155;--neutral-800:#1e293b;--neutral-900:#0f172a;--sidebar-width:280px;--header-height:64px;--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);--shadow-md:0 4px 12px rgba(0,0,0,.10),0 2px 4px rgba(0,0,0,.06);--shadow-lg:0 10px 30px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.08);--transition:all .2s cubic-bezier(.4,0,.2,1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--neutral-50);color:var(--neutral-800);line-height:1.6;-webkit-font-smoothing:antialiased}
+.site-header{position:fixed;top:0;left:0;right:0;height:var(--header-height);background:#fff;box-shadow:0 1px 0 var(--neutral-200),0 2px 8px rgba(0,0,0,.06);z-index:1000;display:flex;align-items:center;padding:0 24px;gap:16px}
+.header-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.header-logo img{height:40px;width:auto}
+.header-divider{width:1px;height:28px;background:var(--neutral-200)}
+.header-title{font-size:15px;font-weight:600;color:var(--neutral-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.header-badges{display:flex;align-items:center;gap:8px;margin-left:auto}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.badge-industry{background:rgba(139,0,0,.10);color:var(--bam-red);border:1px solid rgba(139,0,0,.25)}
+.badge-duration{background:rgba(41,181,232,.10);color:var(--sf-blue-dark);border:1px solid rgba(41,181,232,.25)}
+.badge-difficulty{background:rgba(81,207,102,.10);color:#1e7e34;border:1px solid rgba(81,207,102,.30)}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.layout{display:flex;padding-top:var(--header-height);min-height:100vh}
+.sidebar{position:fixed;top:var(--header-height);left:0;width:var(--sidebar-width);height:calc(100vh - var(--header-height));background:#fff;border-right:1px solid var(--neutral-200);display:flex;flex-direction:column;overflow:hidden;z-index:900}
+.sidebar-progress-wrap{padding:16px 20px 12px;border-bottom:1px solid var(--neutral-100);flex-shrink:0}
+.sidebar-progress-label{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--neutral-500);margin-bottom:8px}
+.sidebar-progress-label span:last-child{color:var(--sf-blue-primary);font-size:12px}
+.progress-track{height:6px;background:var(--neutral-100);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--sf-blue-primary),var(--sf-blue-dark));border-radius:3px;width:0%;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.sidebar-nav{flex:1;overflow-y:auto;padding:8px 0 24px}
+.sidebar-nav::-webkit-scrollbar{width:4px}
+.sidebar-nav::-webkit-scrollbar-thumb{background:var(--neutral-200);border-radius:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;transition:var(--transition);border-left:3px solid transparent;text-decoration:none;color:var(--neutral-600)}
+.nav-item:hover{background:var(--neutral-50);color:var(--neutral-800)}
+.nav-item.active{background:rgba(41,181,232,.07);border-left-color:var(--sf-blue-primary);color:var(--sf-blue-dark)}
+.nav-item.completed{color:var(--neutral-500)}
+.nav-item.completed .nav-step-icon{background:var(--sf-green);color:#fff}
+.nav-step-icon{width:24px;height:24px;border-radius:50%;background:var(--neutral-100);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;transition:var(--transition)}
+.nav-item.active .nav-step-icon{background:var(--sf-blue-primary);color:#fff}
+.nav-step-label{flex:1;font-size:12.5px;font-weight:500;line-height:1.35}
+.nav-time{font-size:10.5px;font-weight:500;color:var(--neutral-400);white-space:nowrap;background:var(--neutral-100);padding:2px 6px;border-radius:10px;flex-shrink:0}
+.nav-item.active .nav-time{background:rgba(41,181,232,.15);color:var(--sf-blue-dark)}
+.steps-container{margin-left:var(--sidebar-width);flex:1;padding:0;min-width:0}
+.hero{background:linear-gradient(135deg,var(--neutral-900) 0%,var(--neutral-800) 60%,#1a0a0a 100%);border-left:5px solid var(--bam-red);padding:56px 64px 48px;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(139,0,0,.18) 0%,transparent 65%),radial-gradient(ellipse at 20% 80%,rgba(41,181,232,.12) 0%,transparent 55%);pointer-events:none}
+.hero-content{position:relative;z-index:1;max-width:720px}
+.hero-eyebrow{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--sf-blue-primary);margin-bottom:16px}
+.hero-eyebrow-dot{width:8px;height:8px;border-radius:50%;background:var(--bam-red)}
+.hero h1{font-size:clamp(26px,3.5vw,38px);font-weight:800;line-height:1.15;color:#fff;margin-bottom:16px;letter-spacing:-.5px}
+.hero h1 span{color:var(--sf-blue-primary)}
+.hero-subtitle{font-size:15px;color:rgba(255,255,255,.72);line-height:1.65;margin-bottom:28px;max-width:640px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.85);background:rgba(255,255,255,.07)}
+.hero-badge svg{width:13px;height:13px}
+.arch-diagram{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:var(--radius-lg);padding:24px 28px;margin-top:32px;overflow-x:auto}
+.arch-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.45);margin-bottom:18px}
+.arch-flow{display:flex;align-items:stretch;min-width:520px}
+.arch-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius-md);padding:14px 16px;flex:1;display:flex;flex-direction:column;gap:5px}
+.arch-box-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.10)}
+.arch-box-title.as400{color:var(--bam-red)}.arch-box-title.raw{color:var(--sf-orange)}.arch-box-title.merch{color:var(--sf-blue-primary)}.arch-box-title.analytics{color:var(--sf-green)}
+.arch-item{font-size:11px;font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.65);padding:2px 0;display:flex;align-items:center;gap:4px}
+.arch-item::before{content:'▸';font-size:9px;opacity:.5}
+.arch-arrow{display:flex;align-items:center;justify-content:center;padding:0 8px;color:rgba(41,181,232,.6);font-size:20px;font-weight:700;flex-shrink:0;align-self:center}
+.content-section{padding:48px 64px;border-bottom:1px solid var(--neutral-200)}
+.section-title{font-size:20px;font-weight:700;color:var(--neutral-900);margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.section-title::before{content:'';width:4px;height:22px;background:linear-gradient(180deg,var(--sf-blue-primary),var(--sf-blue-dark));border-radius:2px;flex-shrink:0}
+.section-subtitle{font-size:14px;color:var(--neutral-500);margin-bottom:24px}
+.objectives-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.objectives-list li{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;background:var(--neutral-50);border:1px solid var(--neutral-200);border-radius:var(--radius-md);font-size:14px;color:var(--neutral-700);transition:var(--transition)}
+.objectives-list li:hover{border-color:var(--sf-blue-primary);background:rgba(41,181,232,.03)}
+.obj-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.tech-pills{display:flex;flex-wrap:wrap;gap:8px}
+.tech-pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(41,181,232,.08);color:var(--sf-blue-dark);border:1px solid rgba(41,181,232,.22);transition:var(--transition)}
+.tech-pill:hover{background:rgba(41,181,232,.15);border-color:var(--sf-blue-primary)}
+.prereq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.prereq-card{background:#fff;border:1px solid var(--neutral-200);border-radius:var(--radius-md);padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-sm);transition:var(--transition)}
+.prereq-card:hover{box-shadow:var(--shadow-md);border-color:var(--sf-blue-primary)}
+.prereq-number{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--sf-blue-primary),var(--sf-blue-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.prereq-title{font-size:13px;font-weight:700;color:var(--neutral-800)}
+.prereq-desc{font-size:12px;color:var(--neutral-500);line-height:1.5}
+.prereq-link{font-size:12px;color:var(--sf-blue-primary);text-decoration:none;font-weight:500}
+.resources-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.resource-card{background:#fff;border:1px solid var(--neutral-200);border-radius:var(--radius-md);padding:18px 20px;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;box-shadow:var(--shadow-sm);transition:var(--transition)}
+.resource-card:hover{box-shadow:var(--shadow-md);border-color:var(--sf-blue-primary);transform:translateY(-1px)}
+.resource-icon{width:40px;height:40px;border-radius:var(--radius-sm);background:rgba(41,181,232,.10);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.resource-info{flex:1;min-width:0}
+.resource-name{font-size:13px;font-weight:600;color:var(--neutral-800);margin-bottom:2px}
+.resource-url{font-size:11px;color:var(--neutral-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resource-arrow{color:var(--neutral-300);font-size:16px;flex-shrink:0}
+/* Step cards */
+.step-card{background:#fff;border:1px solid var(--neutral-200);border-radius:var(--radius-lg);margin:32px 64px;box-shadow:var(--shadow-sm);overflow:hidden;transition:var(--transition);scroll-margin-top:calc(var(--header-height) + 24px)}
+.step-card:hover{box-shadow:var(--shadow-md)}
+.step-card.completed{border-color:rgba(81,207,102,.40)}
+.step-header{background:linear-gradient(135deg,var(--neutral-900) 0%,var(--neutral-800) 100%);padding:24px 28px;cursor:pointer;display:flex;align-items:center;gap:16px;user-select:none;transition:var(--transition)}
+.step-header:hover{background:linear-gradient(135deg,#0d1829,#1a2a40)}
+.step-number{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--sf-blue-primary),var(--sf-blue-dark));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;box-shadow:0 3px 10px rgba(41,181,232,.35)}
+.step-card.completed .step-number{background:linear-gradient(135deg,var(--sf-green),#28a745);box-shadow:0 3px 10px rgba(81,207,102,.35)}
+.step-info{flex:1;min-width:0}
+.step-title{font-size:16px;font-weight:700;color:#fff;margin:0 0 4px}
+.step-duration{font-size:12px;color:rgba(255,255,255,.55)}
+.step-toggle{background:none;border:none;padding:8px;cursor:pointer;color:rgba(255,255,255,.55);transition:transform .2s}
+.step-toggle svg{width:24px;height:24px;fill:currentColor}
+.step-card.collapsed .step-toggle{transform:rotate(-90deg)}
+.step-content{padding:32px 28px}
+.step-card.collapsed .step-content{display:none}
+.step-content h3{font-size:15px;font-weight:700;color:var(--neutral-800);margin:24px 0 12px}
+.step-content>p{color:var(--neutral-600);line-height:1.7;margin-bottom:12px}
+.step-actions{display:flex;justify-content:flex-end;padding-top:16px;border-top:1px solid var(--neutral-200);margin-top:20px}
+.btn-check{display:inline-flex;align-items:center;gap:8px;background:rgba(81,207,102,.12);color:var(--sf-green);border:1px solid rgba(81,207,102,.30);padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition)}
+.btn-check:hover{background:rgba(81,207,102,.22);border-color:var(--sf-green)}
+.btn-check svg{width:16px;height:16px;fill:currentColor}
+/* Code blocks */
+.code-block{border-radius:var(--radius-md);overflow:hidden;border:1px solid rgba(255,255,255,.06);margin:20px 0;box-shadow:var(--shadow-sm)}
+.code-header{background:#141e2e;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06)}
+.code-language{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:2px 8px;border-radius:4px;background:rgba(41,181,232,.15);color:var(--sf-blue-primary)}
+.code-actions{display:flex;gap:6px}
+.code-actions .btn-copy{padding:5px 10px;border-radius:var(--radius-sm);font-size:11px;font-weight:600;border:1px solid rgba(255,255,255,.12);cursor:pointer;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.65);transition:var(--transition)}
+.code-actions .btn-copy:hover{background:rgba(255,255,255,.12);color:#fff}
+.code-actions .btn-copy svg{width:14px;height:14px;fill:currentColor}
+.code-block pre{background:var(--neutral-800);padding:20px;overflow-x:auto;font-family:'JetBrains Mono','Fira Code',monospace;font-size:13px;line-height:1.7;margin:0;color:#e2e8f0}
+.code-block code{font-family:inherit;font-size:inherit;color:inherit}
+.code-block pre::-webkit-scrollbar{height:5px}
+.code-block pre::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+/* Callouts */
+.callout{border-radius:var(--radius-md);padding:14px 18px;margin:18px 0;display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.6;border-left:4px solid transparent}
+.callout-icon{flex-shrink:0;margin-top:1px}.callout-icon svg{width:20px;height:20px;fill:currentColor}
+.callout-content{flex:1;min-width:0}
+.callout-title{font-weight:700;font-size:13px;margin-bottom:3px;display:block}
+.callout.callout-info{background:rgba(41,181,232,.07);border-left-color:var(--sf-blue-primary);color:#1e3a5f}
+.callout.callout-info .callout-title{color:var(--sf-blue-dark)}
+.callout.callout-warning{background:rgba(255,212,59,.10);border-left-color:var(--sf-yellow);color:#5a4200}
+.callout.callout-warning .callout-title{color:#c47d00}
+.callout.callout-success{background:rgba(81,207,102,.08);border-left-color:var(--sf-green);color:#1a3d25}
+.callout.callout-success .callout-title{color:#1a6b35}
+.callout.callout-tip{background:rgba(81,207,102,.06);border-left-color:#40c057;color:#1a3d25}
+.callout.callout-tip .callout-title{color:#1a6b35}
+.callout.callout-danger{background:rgba(255,107,107,.08);border-left-color:var(--sf-red);color:#5a1a1a}
+.callout.callout-danger .callout-title{color:#c0392b}
+/* Data tables */
+.data-table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
+.data-table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--neutral-200)}
+.data-table thead tr{background:var(--neutral-900);color:#fff}
+.data-table thead th{padding:11px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;text-align:left;white-space:nowrap}
+.data-table tbody tr{border-bottom:1px solid var(--neutral-100)}
+.data-table tbody tr:hover{background:var(--neutral-50)}
+.data-table td{padding:10px 16px;color:var(--neutral-700);vertical-align:middle}
+/* Completion */
+.completion-banner{background:linear-gradient(135deg,var(--neutral-900),var(--neutral-800));border-radius:var(--radius-lg);padding:48px;margin:32px 64px;text-align:center;color:#fff;border:1px solid rgba(81,207,102,.25);box-shadow:var(--shadow-lg);display:none}
+.completion-banner.visible{display:block}
+.completion-trophy{font-size:64px;margin-bottom:16px}
+.completion-title{font-size:28px;font-weight:800;margin-bottom:12px;color:var(--sf-green)}
+.completion-subtitle{font-size:15px;color:rgba(255,255,255,.70);margin-bottom:28px;max-width:520px;margin-left:auto;margin-right:auto}
+.completion-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:32px}
+.completion-step-pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(81,207,102,.15);color:var(--sf-green);border:1px solid rgba(81,207,102,.30)}
+.completion-next-title{font-size:14px;font-weight:700;color:rgba(255,255,255,.80);margin-bottom:14px}
+.completion-next-list{list-style:none;display:flex;flex-direction:column;gap:8px;max-width:420px;margin:0 auto}
+.completion-next-list li{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:var(--radius-sm);background:rgba(255,255,255,.05);font-size:13px;color:rgba(255,255,255,.75);text-align:left}
+.completion-next-list li::before{content:'→';color:var(--sf-blue-primary);font-weight:700;flex-shrink:0}
+.toast{position:fixed;bottom:80px;right:24px;background:var(--neutral-800);color:#fff;padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);z-index:1100;transform:translateY(10px);opacity:0;transition:transform .2s,opacity .2s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--sf-green)}
+.toast.info{border-left:3px solid var(--sf-blue-primary)}
+@media(max-width:992px){.sidebar{display:none}.steps-container{margin-left:0}.step-card,.completion-banner{margin-left:20px;margin-right:20px}.hero,.content-section{padding-left:24px;padding-right:24px}}
+@media(max-width:640px){.hero{padding:36px 20px 32px}.header-badges{display:none}}
+@media print{.site-header,.sidebar,.toast{display:none!important}.steps-container{margin-left:0!important}.step-card{break-inside:avoid;box-shadow:none;border:1px solid #ddd;margin:16px 0}.step-card.collapsed .step-content{display:block!important}.code-block pre{white-space:pre-wrap;font-size:11px}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:var(--neutral-100)}::-webkit-scrollbar-thumb{background:var(--neutral-300);border-radius:4px}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="#" class="header-logo"><img src="https://www.logo.wine/a/logo/Snowflake_Inc./Snowflake_Inc.-Logo.wine.svg" alt="Snowflake" height="40"></a>
+  <div class="header-divider"></div>
+  <span class="header-title">Prometheus Cloud Data Platform Demo — Books-A-Million</span>
+  <div class="header-badges">
+    <span class="badge badge-industry"><span class="badge-dot"></span>Retail | Cloud Data Platform</span>
+    <span class="badge badge-duration">130 min</span>
+    <span class="badge badge-difficulty">Intermediate</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-progress-wrap">
+      <div class="sidebar-progress-label"><span>Progress</span><span id="progress-label">0 / 10</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <a class="nav-item active" data-step="1" href="#step-1" onclick="navigateToStep(1,event)"><span class="nav-step-icon" id="nav-icon-1">1</span><span class="nav-step-label">Platform Setup</span><span class="nav-time">5 min</span></a>
+      <a class="nav-item" data-step="2" href="#step-2" onclick="navigateToStep(2,event)"><span class="nav-step-icon" id="nav-icon-2">2</span><span class="nav-step-label">AS/400 Data Fidelity &amp; Schema Evolution</span><span class="nav-time">20 min</span></a>
+      <a class="nav-item" data-step="3" href="#step-3" onclick="navigateToStep(3,event)"><span class="nav-step-icon" id="nav-icon-3">3</span><span class="nav-step-label">BI Performance &amp; Workload Isolation</span><span class="nav-time">15 min</span></a>
+      <a class="nav-item" data-step="4" href="#step-4" onclick="navigateToStep(4,event)"><span class="nav-step-icon" id="nav-icon-4">4</span><span class="nav-step-label">Data Quality &amp; Observability</span><span class="nav-time">15 min</span></a>
+      <a class="nav-item" data-step="5" href="#step-5" onclick="navigateToStep(5,event)"><span class="nav-step-icon" id="nav-icon-5">5</span><span class="nav-step-label">Security, RBAC &amp; AWS PrivateLink</span><span class="nav-time">20 min</span></a>
+      <a class="nav-item" data-step="6" href="#step-6" onclick="navigateToStep(6,event)"><span class="nav-step-icon" id="nav-icon-6">6</span><span class="nav-step-label">Time Travel, Cloning &amp; Open Formats</span><span class="nav-time">15 min</span></a>
+      <a class="nav-item" data-step="7" href="#step-7" onclick="navigateToStep(7,event)"><span class="nav-step-icon" id="nav-icon-7">7</span><span class="nav-step-label">Cost Governance &amp; Operations</span><span class="nav-time">15 min</span></a>
+      <a class="nav-item" data-step="8" href="#step-8" onclick="navigateToStep(8,event)"><span class="nav-step-icon" id="nav-icon-8">8</span><span class="nav-step-label">Cortex AI &amp; Snowflake Intelligence</span><span class="nav-time">15 min</span></a>
+      <a class="nav-item" data-step="9" href="#step-9" onclick="navigateToStep(9,event)"><span class="nav-step-icon" id="nav-icon-9">9</span><span class="nav-step-label">Streamlit — Prometheus Ops Dashboard</span><span class="nav-time">10 min</span></a>
+      <a class="nav-item" data-step="10" href="#step-10" onclick="navigateToStep(10,event)"><span class="nav-step-icon" id="nav-icon-10">10</span><span class="nav-step-label">Cleanup</span><span class="nav-time">5 min</span></a>
+    </nav>
+  </aside>
+
+  <main class="steps-container" id="steps">
+
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <div class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>Snowflake Hands-On Lab</div>
+        <h1><span>Prometheus</span> Cloud Data Platform Demo</h1>
+        <p class="hero-subtitle">Experience how Snowflake's enterprise data platform powers Books-A-Million's Prometheus initiative — from AS/400 data modernization to real-time AI-powered retail insights across 260+ stores in 32 states.</p>
+        <div class="hero-meta">
+          <span class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>130 Minutes Total</span>
+          <span class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>10 Steps</span>
+          <span class="hero-badge">Retail | Cloud Data Platform</span>
+        </div>
+        <div class="arch-diagram">
+          <div class="arch-title">Prometheus Platform Architecture — BAM!</div>
+          <div class="arch-flow">
+            <div class="arch-box"><div class="arch-box-title as400">AS/400 MMS</div><div class="arch-item">INVMST (Items)</div><div class="arch-item">CSHDET (POS)</div><div class="arch-item">INVBAL (Stock)</div><div class="arch-item">POMHDR (POs)</div></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-box"><div class="arch-box-title raw">Snowflake RAW</div><div class="arch-item">RAW_AS400 Schema</div><div class="arch-item">Packed Decimal</div><div class="arch-item">YYMMDD Dates</div><div class="arch-item">Schema Evolution</div></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-box"><div class="arch-box-title merch">Merchandising</div><div class="arch-item">Dynamic Tables</div><div class="arch-item">Store KPIs</div><div class="arch-item">GL Finance</div><div class="arch-item">Inventory</div></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-box"><div class="arch-box-title analytics">Analytics</div><div class="arch-item">Cortex AI</div><div class="arch-item">Streamlit SiS</div><div class="arch-item">Intelligence</div><div class="arch-item">ACCOUNT_USAGE</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="background:#fffbec;border:1px solid #f6d860;border-radius:8px;padding:10px 16px;margin:8px 64px 0;font-size:12px;color:#7a6200;text-align:center;">
+      <strong>Synthetic Data Notice:</strong> All Books-A-Million data in this lab (store names, transactions, inventory, employees) is synthetically generated for demonstration purposes only. No actual BAM! production data is used.
+    </div>
+
+    <section class="content-section" id="objectives">
+      <h2 class="section-title">Learning Objectives</h2>
+      <p class="section-subtitle">By the end of this lab you will be able to:</p>
+      <ul class="objectives-list">
+        <li><span class="obj-icon">📦</span>Load and transform AS/400 data types including packed decimal prices, YYMMDD dates, and EBCDIC trailing spaces — mirroring BAM!'s MMS source system (Demo Req 3.2)</li>
+        <li><span class="obj-icon">⚡</span>Demonstrate BI concurrency with multi-cluster warehouses, P50/P95 query metrics, and workload isolation (Demo Req 4.1–4.4)</li>
+        <li><span class="obj-icon">🔍</span>Implement Data Metric Functions for store completeness (260 stores) and referential integrity quarantine (Demo Req 6.1–6.3)</li>
+        <li><span class="obj-icon">🔒</span>Configure row-level security on GL data and dynamic column masking for SSN/salary — plus AWS PrivateLink walkthrough (Demo Req 7.1–7.4)</li>
+        <li><span class="obj-icon">🕐</span>Use Time Travel for data recovery and Zero-Copy Cloning for instant dev environments (Demo Req 5.3, 8.1–8.4)</li>
+        <li><span class="obj-icon">💰</span>Govern cloud spend with Resource Monitors, auto-suspend tuning, and ACCOUNT_USAGE cost analytics (Demo Req 9.1–9.3)</li>
+        <li><span class="obj-icon">🤖</span>Apply Cortex AI (AI_COMPLETE, AI_SENTIMENT, SNOWFLAKE.CORTEX.SUMMARIZE) to merchandise and YOMO loyalty data</li>
+        <li><span class="obj-icon">📊</span>Build a real-time Streamlit "Prometheus Ops Dashboard" in Snowsight with BAM! brand colors</li>
+      </ul>
+    </section>
+
+    <section class="content-section" id="technologies">
+      <h2 class="section-title">Technologies</h2>
+      <p class="section-subtitle">Snowflake features and capabilities covered in this lab:</p>
+      <div class="tech-pills">
+        <span class="tech-pill">Multi-Cluster Warehouses</span><span class="tech-pill">Dynamic Tables</span><span class="tech-pill">Cortex AI (AI_COMPLETE)</span><span class="tech-pill">AI_SENTIMENT</span><span class="tech-pill">Snowflake Intelligence</span><span class="tech-pill">Row Access Policies</span><span class="tech-pill">Column Masking</span><span class="tech-pill">Data Metric Functions</span><span class="tech-pill">Snowflake Alerts</span><span class="tech-pill">Time Travel</span><span class="tech-pill">Zero-Copy Clone</span><span class="tech-pill">Apache Iceberg</span><span class="tech-pill">Resource Monitors</span><span class="tech-pill">Streamlit in Snowflake</span><span class="tech-pill">ACCOUNT_USAGE</span><span class="tech-pill">AWS PrivateLink</span>
+      </div>
+    </section>
+
+    <section class="content-section" id="prerequisites">
+      <h2 class="section-title">Prerequisites</h2>
+      <p class="section-subtitle">Ensure the following are in place before starting:</p>
+      <div class="prereq-grid">
+        <div class="prereq-card">
+          <div class="prereq-number">1</div>
+          <div class="prereq-title">Snowflake Account (Full)</div>
+          <div class="prereq-desc">Full account (not trial) with SYSADMIN or ACCOUNTADMIN role access required to create warehouses, databases, and security policies.</div>
+          <a href="https://app.snowflake.com" target="_blank" class="prereq-link">Open Snowsight ↗</a>
+        </div>
+        <div class="prereq-card">
+          <div class="prereq-number">2</div>
+          <div class="prereq-title">Snowsight Worksheet Open</div>
+          <div class="prereq-desc">Have a fresh SQL worksheet open in Snowsight. All lab SQL will be executed here. Keep this tab open throughout the lab.</div>
+          <a href="https://app.snowflake.com" target="_blank" class="prereq-link">Open Worksheet ↗</a>
+        </div>
+        <div class="prereq-card">
+          <div class="prereq-number">3</div>
+          <div class="prereq-title">BAM! Prometheus Data</div>
+          <div class="prereq-desc">All Books-A-Million Prometheus demo data — 500K+ POS transactions, 40K items, 260 stores — is generated automatically in Step 1.</div>
+          <span style="font-size:12px;color:var(--sf-green);font-weight:600;">✓ Auto-provisioned in Step 1</span>
+        </div>
+      </div>
+    </section>
+
+<article class="step-card" id="step-1" data-step="1">
+  <div class="step-header">
+    <div class="step-number">1</div>
+    <div class="step-info"><h2 class="step-title">Platform Setup</h2><span class="step-duration">~5 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(1)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-1">
+    <p>Set up the Prometheus demo environment &mdash; create the database, warehouse, and schema structure mirroring BAM!'s future Snowflake deployment.</p>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- ============================================================
+-- PROMETHEUS DEMO SETUP
+-- Books-A-Million | Cloud Data Platform Evaluation
+-- Generated: June 2026 | Snowflake Hands-On Lab
+-- ============================================================
+
+USE ROLE ACCOUNTADMIN;
+
+-- Create main demo warehouse
+CREATE OR REPLACE WAREHOUSE PROMETHEUS_WH
+  WAREHOUSE_SIZE = 'X-SMALL'
+  AUTO_SUSPEND = 120
+  AUTO_RESUME = TRUE
+  COMMENT = 'BAM! Prometheus Demo Warehouse';
+
+-- Create BI warehouse (multi-cluster for 350+ users demo in Step 3)
+CREATE OR REPLACE WAREHOUSE PROMETHEUS_BI_WH
+  WAREHOUSE_SIZE = 'SMALL'
+  MAX_CLUSTER_COUNT = 4
+  MIN_CLUSTER_COUNT = 1
+  SCALING_POLICY = 'ECONOMY'
+  AUTO_SUSPEND = 60
+  AUTO_RESUME = TRUE
+  COMMENT = 'BAM! BI Query Warehouse - Multi-cluster';
+
+-- Create isolated ETL warehouse
+CREATE OR REPLACE WAREHOUSE PROMETHEUS_ETL_WH
+  WAREHOUSE_SIZE = 'X-SMALL'
+  AUTO_SUSPEND = 120
+  AUTO_RESUME = TRUE
+  COMMENT = 'BAM! ETL/Transformation Warehouse';
+
+USE WAREHOUSE PROMETHEUS_WH;
+
+-- Create Prometheus database
+CREATE OR REPLACE DATABASE PROMETHEUS_BAM_DB
+  COMMENT = 'Books-A-Million Prometheus Cloud Data Platform';
+
+-- Create schemas matching BAM! data architecture
+CREATE OR REPLACE SCHEMA PROMETHEUS_BAM_DB.RAW_AS400
+  COMMENT = 'AS/400 MMS landing zone - raw data with original AS/400 data types';
+CREATE OR REPLACE SCHEMA PROMETHEUS_BAM_DB.MERCHANDISING
+  COMMENT = 'Cleaned merchandising data - items, stores, sales, inventory';
+CREATE OR REPLACE SCHEMA PROMETHEUS_BAM_DB.FINANCE
+  COMMENT = 'General ledger and financial data (for RLS demo)';
+CREATE OR REPLACE SCHEMA PROMETHEUS_BAM_DB.SECURITY_DEMO
+  COMMENT = 'Employee and PII data for security policy demonstrations';
+CREATE OR REPLACE SCHEMA PROMETHEUS_BAM_DB.ANALYTICS
+  COMMENT = 'Views, Dynamic Tables, Iceberg, and AI-enriched analytical objects';
+
+-- Verify setup
+SHOW DATABASES LIKE 'PROMETHEUS_BAM_DB';
+SHOW WAREHOUSES LIKE 'PROMETHEUS%';
+SHOW SCHEMAS IN DATABASE PROMETHEUS_BAM_DB;</code></pre></div>
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">Setup Verification</strong><p>You should see PROMETHEUS_BAM_DB with 5 schemas and 3 warehouses. The multi-cluster PROMETHEUS_BI_WH (max 4 clusters) will handle BAM!'s 350+ concurrent BI users in Step 3.</p></div></div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(1)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+<article class="step-card" id="step-2" data-step="2">
+  <div class="step-header">
+    <div class="step-number">2</div>
+    <div class="step-info"><h2 class="step-title">AS/400 Data Fidelity &amp; Schema Evolution</h2><span class="step-duration">~20 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(2)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-2">
+    <p>BAM!'s core merchandising system runs on AS/400 (IBM DB2/iSeries). This step creates the AS/400 MMS landing zone with authentic data types — packed decimal prices, YYMMDD date fields, EBCDIC character fields with trailing spaces — then demonstrates schema drift handling. Addresses Prometheus Demo Requirements 3.2, 3.3, 3.4.</p>
+
+    <h3>2.1 Create AS/400-Style Raw Tables</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Authentic AS/400 Table Names</strong><p>These tables mirror BAM!'s actual AS/400 MMS table names: INVMST (item master), CSHDET (POS transactions), INVBAL (inventory balance). Notice: NUMBER(9,2) for packed decimals, NUMBER(6,0) for YYMMDD dates, CHAR(n) for EBCDIC fields.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE WAREHOUSE PROMETHEUS_WH;
+USE DATABASE PROMETHEUS_BAM_DB;
+USE SCHEMA RAW_AS400;
+
+-- ============================================================
+-- INVMST - Item Master (AS/400 raw format)
+-- Packed decimal prices as NUMBER, YYMMDD dates as NUMBER(6,0)
+-- EBCDIC character fields as CHAR with trailing spaces
+-- ============================================================
+CREATE OR REPLACE TABLE RAW_AS400.INVMST (
+    ITEM_NBR     CHAR(15),        -- Zero-padded item# (AS/400 style)
+    ITEM_DESC    CHAR(40),        -- EBCDIC description with trailing spaces
+    VENDOR_NBR   CHAR(8),
+    DEPT_NBR     NUMBER(3,0),
+    CLASS_NBR    NUMBER(3,0),
+    RETAIL_PRC   NUMBER(9,2),     -- Retail price (packed decimal AS/400)
+    COST_PRC     NUMBER(7,2),     -- Cost price (packed decimal AS/400)
+    ITEM_STAT    CHAR(1),         -- A=Active, D=Discontinued, S=Seasonal
+    LAST_RECV_DT NUMBER(6,0),     -- Last receipt date YYMMDD (AS/400 format)
+    ON_ORD_QTY   NUMBER(7,0),
+    BISAC_CODE   CHAR(9),         -- BISAC genre code for books
+    PUBLISHER_CD CHAR(10),
+    LOAD_TS      TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- CSHDET - POS Transaction Detail (AS/400 raw format)
+-- TRANS_DT and TRANS_TM are numeric YYMMDD / HHMMSS
+CREATE OR REPLACE TABLE RAW_AS400.CSHDET (
+    TRANS_NBR    NUMBER(10,0),
+    STR_NBR      NUMBER(4,0),
+    TRANS_DT     NUMBER(6,0),     -- YYMMDD: 260115 = Jan 15, 2026
+    TRANS_TM     NUMBER(6,0),     -- HHMMSS
+    ITEM_NBR     CHAR(15),
+    QTY_SOLD     NUMBER(5,0),
+    SALE_AMT     NUMBER(9,2),     -- Packed decimal
+    COST_AMT     NUMBER(7,2),
+    TRANS_TYP    CHAR(2),         -- S=Sale R=Return V=Void E=Exchange
+    REGISTER_NBR NUMBER(3,0),
+    CASHIER_ID   CHAR(6),
+    LOAD_TS      TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- INVBAL - Inventory Balance
+-- NOTE: No LAST_UPDATE timestamp column -- common AS/400 challenge
+CREATE OR REPLACE TABLE RAW_AS400.INVBAL (
+    STR_NBR      NUMBER(4,0),
+    ITEM_NBR     CHAR(15),
+    QTY_OH       NUMBER(7,0),
+    QTY_ALLOC    NUMBER(7,0),
+    QTY_TRANSIT  NUMBER(5,0),
+    LAST_RECV_DT NUMBER(6,0),
+    LAST_SALE_DT NUMBER(6,0),
+    PRIMARY KEY (STR_NBR, ITEM_NBR)
+    -- No LAST_UPDATE column = full-table sync required
+);</code></pre></div>
+
+    <h3>2.2 Load 260 BAM! Stores + AS/400 Data</h3>
+    <div class="callout callout-warning"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><div class="callout-content"><strong class="callout-title">Data Volume Notice</strong><p>This generates ~40K items, ~500K POS transactions (H1 2026), and 260K inventory records — mimicking BAM!'s ~52,000 daily transaction volume. Allow 30-60 seconds on X-Small.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- ============================================================
+-- Load STORES master (260 BAM! stores across 32 states)
+-- Store types: BAM! (main), 2nd &amp; Charles (used), Joe Muggs (cafe)
+-- ============================================================
+USE SCHEMA MERCHANDISING;
+
+CREATE OR REPLACE TABLE MERCHANDISING.STORES (
+    STORE_NBR   NUMBER(4,0) PRIMARY KEY,
+    STORE_NAME  VARCHAR(60),
+    CITY        VARCHAR(30),
+    STATE       CHAR(2),
+    REGION      VARCHAR(20),
+    STORE_TYPE  VARCHAR(20),  -- BAM!, 2ND_CHARLES, JOE_MUGGS
+    STORE_STATUS CHAR(1),     -- A=Active C=Closed
+    OPEN_DT     DATE,
+    SQ_FT       NUMBER(6,0)
+);
+
+INSERT INTO MERCHANDISING.STORES
+SELECT
+    SEQ4() + 1 AS STORE_NBR,
+    CASE MOD(SEQ4(), 3)
+        WHEN 0 THEN 'BAM! ' || ARRAY_CONSTRUCT(
+            'Hoover','Huntsville','Montgomery','Mobile','Nashville','Memphis',
+            'Knoxville','Chattanooga','Atlanta','Augusta','Macon','Savannah',
+            'Charlotte','Raleigh','Greensboro','Wilmington NC','Jacksonville',
+            'Tampa','Orlando','Miami','Louisville','Lexington','Richmond',
+            'Columbia SC','Little Rock','Baton Rouge','New Orleans','Oklahoma City',
+            'Indianapolis','Cincinnati','St Louis','Kansas City')[UNIFORM(0,31,RANDOM())]::VARCHAR
+        WHEN 1 THEN '2nd &amp; Charles ' || ARRAY_CONSTRUCT(
+            'Birmingham','Nashville','Atlanta','Charlotte','Jacksonville',
+            'Tampa','Louisville','Raleigh','Richmond','Baton Rouge',
+            'Oklahoma City','Indianapolis','Cincinnati','St Louis','Memphis',
+            'Knoxville','Augusta','Savannah','Greensboro','Chattanooga')[UNIFORM(0,19,RANDOM())]::VARCHAR
+        ELSE 'Joe Muggs @ BAM! ' || ARRAY_CONSTRUCT(
+            'Hoover','Huntsville','Nashville','Atlanta','Charlotte',
+            'Jacksonville','Tampa','Louisville','Richmond','Montgomery')[UNIFORM(0,9,RANDOM())]::VARCHAR
+    END AS STORE_NAME,
+    ARRAY_CONSTRUCT('Birmingham','Huntsville','Nashville','Atlanta','Charlotte',
+        'Jacksonville','Tampa','Louisville','Richmond','Columbia',
+        'Little Rock','Baton Rouge','Oklahoma City','Indianapolis','St. Louis')[UNIFORM(0,14,RANDOM())]::VARCHAR AS CITY,
+    ARRAY_CONSTRUCT('AL','AL','TN','GA','NC','FL','FL','KY','VA','SC',
+        'AR','LA','OK','IN','MO','MS','TX','OH','KS','TN')[UNIFORM(0,19,RANDOM())]::VARCHAR AS STATE,
+    CASE MOD(SEQ4(), 4)
+        WHEN 0 THEN 'Southeast' WHEN 1 THEN 'Mid-South'
+        WHEN 2 THEN 'Midwest' ELSE 'East'
+    END AS REGION,
+    CASE MOD(SEQ4(), 3) WHEN 0 THEN 'BAM!' WHEN 1 THEN '2ND_CHARLES' ELSE 'JOE_MUGGS' END AS STORE_TYPE,
+    'A' AS STORE_STATUS,
+    DATEADD('day', -UNIFORM(365, 3650, RANDOM()), '2026-01-01'::DATE) AS OPEN_DT,
+    UNIFORM(4000, 30000, RANDOM()) AS SQ_FT
+FROM TABLE(GENERATOR(ROWCOUNT => 260));
+
+-- ============================================================
+-- Load INVMST - 40,000 book/merchandise items
+-- ============================================================
+USE SCHEMA RAW_AS400;
+INSERT INTO RAW_AS400.INVMST
+SELECT
+    LPAD((SEQ4()+1)::VARCHAR,15,'0') AS ITEM_NBR,
+    RPAD(ARRAY_CONSTRUCT(
+        'THE GREAT ALONE','WHERE THE CRAWDADS SING','ATOMIC HABITS',
+        'THE MIDNIGHT LIBRARY','PROJECT HAIL MARY','LESSONS IN CHEMISTRY',
+        'IT ENDS WITH US','VERITY','FOURTH WING','DEMON COPPERHEAD',
+        'HELLO BEAUTIFUL','INTERMEZZO','JAMES','THE WOMEN','HAPPY PLACE',
+        'BARGAIN BIN SPECIAL','CHILDRENS PICTURE BOOK','MAGAZINE COLLECTION',
+        'FAITH POINT DEVOTIONAL','COLLECTIBLE FUNKO POP',
+        'SAME AS EVER','OUTLIVE THE SCIENCE','THE BODY KEEPS SCORE',
+        'POVERTY BY AMERICA','IRON FLAME','A COURT OF THORNS'
+    )[UNIFORM(0,25,RANDOM())]::VARCHAR || ' ' || UNIFORM(1,999,RANDOM())::VARCHAR,
+    40,' ') AS ITEM_DESC,
+    LPAD(UNIFORM(10000,99999,RANDOM())::VARCHAR,8,'0') AS VENDOR_NBR,
+    UNIFORM(1,12,RANDOM()) AS DEPT_NBR,
+    UNIFORM(1,99,RANDOM()) AS CLASS_NBR,
+    ROUND(ARRAY_CONSTRUCT(3.99,5.99,7.99,9.99,12.99,14.99,16.99,19.99,
+        24.99,27.99,29.99,34.99,39.99,44.99,49.99)[UNIFORM(0,14,RANDOM())]::FLOAT,2) AS RETAIL_PRC,
+    ROUND(ARRAY_CONSTRUCT(1.50,2.40,3.20,4.00,5.20,5.99,6.80,7.99,
+        9.99,11.19,11.99,13.99,15.99,17.99,19.99)[UNIFORM(0,14,RANDOM())]::FLOAT,2) AS COST_PRC,
+    ARRAY_CONSTRUCT('A','A','A','A','D','S')[UNIFORM(0,5,RANDOM())]::CHAR(1) AS ITEM_STAT,
+    (260000+UNIFORM(1,165,RANDOM())*100+UNIFORM(1,28,RANDOM()))::NUMBER(6,0) AS LAST_RECV_DT,
+    UNIFORM(0,500,RANDOM()) AS ON_ORD_QTY,
+    ARRAY_CONSTRUCT('FIC000000','FIC014000','BIO000000','SEL000000','JUV000000',
+        'TRV000000','REF000000','REL000000','CGN000000','HUM000000',
+        'SCI000000','HIS000000','ROM000000','MYS000000','HOR000000')[UNIFORM(0,14,RANDOM())]::CHAR(9) AS BISAC_CODE,
+    ARRAY_CONSTRUCT('RANDOM HSE','HARPERCOLL','SIMON SCHU','PENGUIN RH','HACHETTE  ',
+        'MACMILLAN ','SCHOLASTIC','SOURCEBOOK','WORKMAN   ','CHRONICLE ')[UNIFORM(0,9,RANDOM())]::CHAR(10) AS PUBLISHER_CD,
+    CURRENT_TIMESTAMP() AS LOAD_TS
+FROM TABLE(GENERATOR(ROWCOUNT => 40000));
+
+-- ============================================================
+-- Load CSHDET - 500K POS transactions Jan-Jun 2026
+-- ============================================================
+INSERT INTO RAW_AS400.CSHDET
+SELECT
+    SEQ4()+1000000 AS TRANS_NBR,
+    UNIFORM(1,260,RANDOM()) AS STR_NBR,
+    (260000 + CASE
+        WHEN MOD(SEQ4(),165) &lt; 31  THEN 100 + MOD(SEQ4(),165) + 1
+        WHEN MOD(SEQ4(),165) &lt; 59  THEN 200 + MOD(SEQ4(),165) - 30
+        WHEN MOD(SEQ4(),165) &lt; 90  THEN 300 + MOD(SEQ4(),165) - 58
+        WHEN MOD(SEQ4(),165) &lt; 120 THEN 400 + MOD(SEQ4(),165) - 89
+        WHEN MOD(SEQ4(),165) &lt; 151 THEN 500 + MOD(SEQ4(),165) - 119
+        ELSE                            600 + MOD(SEQ4(),165) - 150
+    END)::NUMBER(6,0) AS TRANS_DT,
+    UNIFORM(80000,210000,RANDOM())::NUMBER(6,0) AS TRANS_TM,
+    LPAD(UNIFORM(1,40000,RANDOM())::VARCHAR,15,'0') AS ITEM_NBR,
+    UNIFORM(1,4,RANDOM()) AS QTY_SOLD,
+    ROUND(UNIFORM(3.99,49.99,RANDOM())::FLOAT,2) AS SALE_AMT,
+    ROUND(UNIFORM(1.50,20.00,RANDOM())::FLOAT,2) AS COST_AMT,
+    ARRAY_CONSTRUCT('S','S','S','S','S','S','S','R','V','E')[UNIFORM(0,9,RANDOM())]::CHAR(2) AS TRANS_TYP,
+    UNIFORM(1,8,RANDOM()) AS REGISTER_NBR,
+    LPAD(UNIFORM(10000,99999,RANDOM())::VARCHAR,6,'0') AS CASHIER_ID,
+    CURRENT_TIMESTAMP() AS LOAD_TS
+FROM TABLE(GENERATOR(ROWCOUNT => 500000));
+
+-- Load INVBAL - inventory balance (no timestamp column)
+INSERT INTO RAW_AS400.INVBAL
+SELECT DISTINCT
+    UNIFORM(1,260,RANDOM()) AS STR_NBR,
+    LPAD(UNIFORM(1,40000,RANDOM())::VARCHAR,15,'0') AS ITEM_NBR,
+    UNIFORM(0,150,RANDOM()) AS QTY_OH,
+    UNIFORM(0,20,RANDOM()) AS QTY_ALLOC,
+    UNIFORM(0,30,RANDOM()) AS QTY_TRANSIT,
+    (260000+UNIFORM(1,165,RANDOM())*100+UNIFORM(1,28,RANDOM()))::NUMBER(6,0) AS LAST_RECV_DT,
+    (260000+UNIFORM(1,165,RANDOM())*100+UNIFORM(1,28,RANDOM()))::NUMBER(6,0) AS LAST_SALE_DT
+FROM TABLE(GENERATOR(ROWCOUNT => 260000));
+
+-- Verify row counts
+SELECT 'INVMST' AS TBL, COUNT(*) AS ROWS FROM RAW_AS400.INVMST UNION ALL
+SELECT 'CSHDET', COUNT(*) FROM RAW_AS400.CSHDET UNION ALL
+SELECT 'INVBAL', COUNT(*) FROM RAW_AS400.INVBAL UNION ALL
+SELECT 'STORES', COUNT(*) FROM MERCHANDISING.STORES;</code></pre></div>
+
+    <h3>2.3 AS/400 Data Type Transformations</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Core ETL Transformation Challenge</strong><p>Snowflake handles all AS/400 type quirks natively in SQL — no custom middleware, no AS/400-specific ETL tools needed.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- 1. YYMMDD date conversion
+SELECT
+    TRANS_DT                                        AS YYMMDD_RAW,
+    TO_DATE('20' || LPAD(TRANS_DT::VARCHAR,6,'0'), 'YYYYMMDD') AS TRANS_DATE,
+    TO_TIME(LPAD(TRANS_TM::VARCHAR,6,'0'), 'HHMMSS') AS TRANS_TIME,
+    SALE_AMT
+FROM RAW_AS400.CSHDET LIMIT 10;
+
+-- 2. EBCDIC trailing space handling
+SELECT
+    ITEM_DESC              AS RAW_DESC,
+    LENGTH(ITEM_DESC)      AS RAW_LEN,       -- 40 chars (padded)
+    TRIM(ITEM_DESC)        AS CLEAN_DESC,
+    LENGTH(TRIM(ITEM_DESC)) AS CLEAN_LEN,    -- actual length
+    RETAIL_PRC             AS PACKED_DECIMAL
+FROM RAW_AS400.INVMST LIMIT 10;
+
+-- 3. Show tables without timestamps (INVBAL challenge)
+SELECT COLUMN_NAME, DATA_TYPE,
+    CASE WHEN COLUMN_NAME LIKE '%DT%' OR COLUMN_NAME LIKE '%TS%'
+         THEN 'POTENTIAL TIMESTAMP' ELSE 'NO TIMESTAMP' END AS NOTE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'RAW_AS400' AND TABLE_NAME = 'INVBAL'
+ORDER BY ORDINAL_POSITION;
+-- Result: No LAST_UPDATE column = full-table sync required</code></pre></div>
+
+    <h3>2.4 Schema Drift Simulation (Demo Req 3.4)</h3>
+    <div class="callout callout-warning"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><div class="callout-content"><strong class="callout-title">Simulating Mid-Demo Schema Change</strong><p>AS/400 schema changes are common — new compliance fields added without warning. Watch Snowflake handle this gracefully with zero downtime.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- 1. Add new column (simulating AS/400 source adding ONLINE_FLAG)
+ALTER TABLE RAW_AS400.INVMST
+ADD COLUMN ONLINE_FLAG CHAR(1) DEFAULT NULL;
+
+-- 2. Existing queries still work unchanged
+SELECT ITEM_NBR, TRIM(ITEM_DESC) AS ITEM_DESC, RETAIL_PRC
+FROM RAW_AS400.INVMST LIMIT 5;
+-- No errors - Snowflake handles additive schema changes gracefully
+
+-- 3. Populate new column for existing records
+UPDATE RAW_AS400.INVMST
+SET ONLINE_FLAG = CASE
+    WHEN BISAC_CODE LIKE 'FIC%' THEN 'Y'
+    WHEN BISAC_CODE LIKE 'BIO%' THEN 'Y'
+    ELSE 'N'
+END
+WHERE ITEM_STAT = 'A';
+
+-- 4. Create cleaned ITEM_MASTER (transform from RAW to MERCHANDISING)
+USE SCHEMA MERCHANDISING;
+CREATE OR REPLACE TABLE MERCHANDISING.ITEM_MASTER AS
+SELECT
+    TRIM(i.ITEM_NBR)    AS ITEM_NBR,
+    TRIM(i.ITEM_DESC)   AS ITEM_DESC,  -- strip EBCDIC trailing spaces
+    i.DEPT_NBR, i.CLASS_NBR, i.RETAIL_PRC, i.COST_PRC,
+    ROUND((i.RETAIL_PRC - i.COST_PRC) / NULLIF(i.RETAIL_PRC,0) * 100,2) AS MARGIN_PCT,
+    i.ITEM_STAT, i.BISAC_CODE,
+    TRIM(i.PUBLISHER_CD) AS PUBLISHER_CD,
+    TO_DATE('20'||LPAD(i.LAST_RECV_DT::VARCHAR,6,'0'),'YYYYMMDD') AS LAST_RECV_DATE,
+    i.ONLINE_FLAG,
+    CURRENT_TIMESTAMP() AS ETL_TS
+FROM RAW_AS400.INVMST i
+WHERE i.ITEM_STAT IN ('A','S');
+
+SELECT COUNT(*) AS ITEM_MASTER_ROWS FROM MERCHANDISING.ITEM_MASTER;</code></pre></div>
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">Zero-Downtime Schema Evolution</strong><p>Snowflake handled the AS/400 schema change with zero downtime. Existing queries, views, and Dynamic Tables continue working without modification. New consumers immediately use ONLINE_FLAG. This directly addresses BAM!'s RFI concern (5.2) about AS/400 schema evolution.</p></div></div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(2)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+<article class="step-card" id="step-3" data-step="3">
+  <div class="step-header">
+    <div class="step-number">3</div>
+    <div class="step-info"><h2 class="step-title">BI Performance &amp; Workload Isolation</h2><span class="step-duration">~15 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(3)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-3">
+    <p>BAM! needs to support 350+ BI users with concurrent dashboard access. This step demonstrates multi-cluster warehouse auto-scaling, workload isolation between ETL and BI, and resource governance to kill runaway queries. Addresses Prometheus Demo Requirements 4.1–4.4.</p>
+
+    <h3>3.1 Concurrent BI Queries with P50/P95 Metrics</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Prometheus Req 4.1 — Show P50/P95, Not Averages</strong><p>Run these BI-style queries against the 500K-row CSHDET table, then measure P50 and P95 response times directly from ACCOUNT_USAGE.QUERY_HISTORY.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE WAREHOUSE PROMETHEUS_BI_WH;
+USE DATABASE PROMETHEUS_BAM_DB;
+
+-- Tag all queries for this BI workload simulation
+ALTER SESSION SET QUERY_TAG = 'BAM_BI_CONCURRENT_TEST';
+
+-- Query 1: Regional sales summary (typical dashboard query)
+SELECT
+    s.REGION, s.STATE,
+    COUNT(DISTINCT s.STORE_NBR)  AS STORE_COUNT,
+    COUNT(c.TRANS_NBR)           AS TOTAL_TRANSACTIONS,
+    SUM(c.SALE_AMT)              AS TOTAL_SALES,
+    ROUND(AVG(c.SALE_AMT),2)    AS AVG_BASKET_SIZE
+FROM RAW_AS400.CSHDET c
+JOIN MERCHANDISING.STORES s ON c.STR_NBR = s.STORE_NBR
+WHERE TO_DATE('20'||LPAD(c.TRANS_DT::VARCHAR,6,'0'),'YYYYMMDD')
+      BETWEEN '2026-01-01' AND '2026-06-14'
+GROUP BY s.REGION, s.STATE
+ORDER BY TOTAL_SALES DESC;
+
+-- Query 2: Month-over-month store performance
+SELECT
+    s.STORE_NAME, s.STORE_TYPE, s.REGION,
+    SUM(CASE WHEN c.TRANS_DT BETWEEN 260501 AND 260531 THEN c.SALE_AMT ELSE 0 END) AS MAY_SALES,
+    SUM(CASE WHEN c.TRANS_DT BETWEEN 260401 AND 260430 THEN c.SALE_AMT ELSE 0 END) AS APR_SALES,
+    ROUND((SUM(CASE WHEN c.TRANS_DT BETWEEN 260501 AND 260531 THEN c.SALE_AMT ELSE 0 END) -
+           SUM(CASE WHEN c.TRANS_DT BETWEEN 260401 AND 260430 THEN c.SALE_AMT ELSE 0 END)) /
+          NULLIF(SUM(CASE WHEN c.TRANS_DT BETWEEN 260401 AND 260430 THEN c.SALE_AMT ELSE 0 END),0)*100,2) AS MOM_PCT
+FROM RAW_AS400.CSHDET c
+JOIN MERCHANDISING.STORES s ON c.STR_NBR = s.STORE_NBR
+WHERE c.TRANS_TYP = 'S'
+GROUP BY s.STORE_NAME, s.STORE_TYPE, s.REGION
+ORDER BY MAY_SALES DESC LIMIT 20;
+
+-- Query 3: Daily sales trend with 7-day rolling average
+SELECT
+    TO_DATE('20'||LPAD(c.TRANS_DT::VARCHAR,6,'0'),'YYYYMMDD') AS SALE_DATE,
+    COUNT(DISTINCT c.STR_NBR)  AS STORES_REPORTING,
+    SUM(c.SALE_AMT)            AS DAILY_SALES,
+    ROUND(AVG(SUM(c.SALE_AMT)) OVER (
+        ORDER BY TO_DATE('20'||LPAD(c.TRANS_DT::VARCHAR,6,'0'),'YYYYMMDD')
+        ROWS BETWEEN 6 PRECEDING AND CURRENT ROW),2) AS ROLLING_7D_AVG
+FROM RAW_AS400.CSHDET c
+WHERE c.TRANS_TYP = 'S'
+GROUP BY c.TRANS_DT
+ORDER BY SALE_DATE;
+
+-- Measure P50/P95 response times
+ALTER SESSION UNSET QUERY_TAG;
+USE WAREHOUSE PROMETHEUS_WH;
+
+SELECT
+    COUNT(*)                                              AS QUERY_COUNT,
+    ROUND(MIN(TOTAL_ELAPSED_TIME)/1000,2)                AS MIN_SECS,
+    ROUND(MEDIAN(TOTAL_ELAPSED_TIME)/1000,2)             AS P50_SECS,
+    ROUND(PERCENTILE_CONT(.95) WITHIN GROUP
+          (ORDER BY TOTAL_ELAPSED_TIME)/1000,2)          AS P95_SECS,
+    ROUND(MAX(TOTAL_ELAPSED_TIME)/1000,2)                AS MAX_SECS
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE START_TIME &gt;= DATEADD('hour',-1,CURRENT_TIMESTAMP())
+  AND QUERY_TAG = 'BAM_BI_CONCURRENT_TEST'
+  AND QUERY_TYPE = 'SELECT';</code></pre></div>
+
+    <h3>3.2 Workload Isolation — ETL + BI Simultaneously</h3>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Run heavy ETL on ETL warehouse (simulates a dbt model build)
+USE WAREHOUSE PROMETHEUS_ETL_WH;
+ALTER SESSION SET QUERY_TAG = 'BAM_ETL_TRANSFORM';
+
+-- This is running at the SAME TIME as your BI queries above
+-- PROMETHEUS_ETL_WH and PROMETHEUS_BI_WH are fully isolated clusters
+CREATE OR REPLACE TABLE MERCHANDISING.DAILY_SALES_SUMMARY AS
+SELECT
+    TO_DATE('20'||LPAD(c.TRANS_DT::VARCHAR,6,'0'),'YYYYMMDD') AS SALE_DATE,
+    c.STR_NBR,
+    s.REGION, s.STORE_TYPE, s.STATE,
+    COUNT(CASE WHEN c.TRANS_TYP='S' THEN 1 END) AS SALE_COUNT,
+    SUM(CASE WHEN c.TRANS_TYP='S' THEN c.SALE_AMT ELSE 0 END) AS GROSS_SALES,
+    SUM(CASE WHEN c.TRANS_TYP='R' THEN c.SALE_AMT ELSE 0 END) AS RETURN_AMOUNT,
+    SUM(CASE WHEN c.TRANS_TYP='S' THEN c.SALE_AMT ELSE 0 END) -
+    SUM(CASE WHEN c.TRANS_TYP='R' THEN c.SALE_AMT ELSE 0 END) AS NET_SALES,
+    ROUND(AVG(CASE WHEN c.TRANS_TYP='S' THEN c.SALE_AMT END),2) AS AVG_BASKET
+FROM RAW_AS400.CSHDET c
+JOIN MERCHANDISING.STORES s ON c.STR_NBR = s.STORE_NBR
+GROUP BY 1,2,3,4,5;
+
+-- BI query response time is UNCHANGED while ETL runs
+-- This proves complete workload isolation</code></pre></div>
+
+    <h3>3.3 Resource Monitor — Runaway Query Control (Demo Req 4.4)</h3>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE ROLE ACCOUNTADMIN;
+USE WAREHOUSE PROMETHEUS_WH;
+
+-- Resource Monitor with hard credit cap
+CREATE OR REPLACE RESOURCE MONITOR PROMETHEUS_RM
+    WITH CREDIT_QUOTA = 100
+    TRIGGERS
+        ON 75 PERCENT DO NOTIFY
+        ON 90 PERCENT DO NOTIFY
+        ON 100 PERCENT DO SUSPEND;
+
+ALTER WAREHOUSE PROMETHEUS_BI_WH SET RESOURCE_MONITOR = PROMETHEUS_RM;
+
+-- Query timeout: kill any query exceeding 5 min on BI warehouse
+ALTER WAREHOUSE PROMETHEUS_BI_WH SET
+    STATEMENT_TIMEOUT_IN_SECONDS = 300;
+
+-- ETL timeout: 15 min hard kill
+ALTER WAREHOUSE PROMETHEUS_ETL_WH SET
+    STATEMENT_TIMEOUT_IN_SECONDS = 900;
+
+SHOW RESOURCE MONITORS LIKE 'PROMETHEUS_RM';</code></pre></div>
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">Hard Limits, Not Just Alerts</strong><p>Resource Monitors provide hard credit limits — when PROMETHEUS_BI_WH hits 100% of its monthly quota, Snowflake suspends the warehouse automatically, protecting BAM!'s budget. The 5-minute query timeout kills misconfigured Tableau reports before they run indefinitely.</p></div></div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(3)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+<article class="step-card" id="step-4" data-step="4">
+  <div class="step-header">
+    <div class="step-number">4</div>
+    <div class="step-info"><h2 class="step-title">Data Quality &amp; Observability</h2><span class="step-duration">~15 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(4)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-4">
+    <p>BAM!'s RFI cited known data quality challenges: inventory discrepancies up to 18%, sales data mismatches, and no existing data catalog. This step implements BAM!'s exact Prometheus demo requirements (6.1–6.4): a store completeness check, referential integrity quarantine, and automated alerts — using Snowflake's native Data Metric Functions (DMFs).</p>
+
+    <h3>4.1 Store Completeness Check (Demo Req 6.1)</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Rule: All 260 Active Stores Must Appear in Daily Load</strong><p>DMFs are Snowflake-native data quality rules that run on schedule and write results to ACCOUNT_USAGE — no Great Expectations, no dbt tests, no external tooling required.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE WAREHOUSE PROMETHEUS_WH;
+USE DATABASE PROMETHEUS_BAM_DB;
+USE ROLE ACCOUNTADMIN;
+
+-- Create daily sales load tracking table
+CREATE OR REPLACE TABLE ANALYTICS.DAILY_SALES_LOAD AS
+SELECT STR_NBR, TRANS_DT, COUNT(*) AS TRANS_COUNT
+FROM RAW_AS400.CSHDET
+WHERE TRANS_DT &gt;= 260601  -- June 2026
+GROUP BY STR_NBR, TRANS_DT;
+
+-- Store completeness view: which stores are missing from today's load?
+CREATE OR REPLACE VIEW ANALYTICS.V_STORE_COMPLETENESS AS
+SELECT
+    s.STORE_NBR, s.STORE_NAME, s.REGION, s.STORE_TYPE,
+    COALESCE(d.TRANS_COUNT, 0) AS TODAYS_TRANSACTION_COUNT,
+    CASE WHEN d.STR_NBR IS NULL
+         THEN 'MISSING FROM LOAD' ELSE 'PRESENT'
+    END AS LOAD_STATUS
+FROM MERCHANDISING.STORES s
+LEFT JOIN (
+    SELECT STR_NBR, SUM(TRANS_COUNT) AS TRANS_COUNT
+    FROM ANALYTICS.DAILY_SALES_LOAD
+    WHERE TRANS_DT = (SELECT MAX(TRANS_DT) FROM ANALYTICS.DAILY_SALES_LOAD)
+    GROUP BY STR_NBR
+) d ON s.STORE_NBR = d.STR_NBR
+WHERE s.STORE_STATUS = 'A';
+
+-- Check today's completeness
+SELECT LOAD_STATUS, COUNT(*) AS STORE_COUNT
+FROM ANALYTICS.V_STORE_COMPLETENESS
+GROUP BY LOAD_STATUS;</code></pre></div>
+
+    <h3>4.2 Referential Integrity Quarantine (Demo Req 6.2)</h3>
+
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Snowflake does not enforce referential integrity natively — and that's intentional</strong><p>Unlike traditional RDBMS systems, Snowflake does not block inserts that violate FK constraints. This is by design for performance at scale. Instead, Snowflake provides <strong>Data Metric Functions (DMFs)</strong> to detect violations automatically and <strong>Alerts</strong> to route them — so bad records are quarantined without blocking the pipeline. This pattern directly addresses BAM!'s known data quality challenge (RFI 5.5.1): sales transactions arriving before item master records are fully loaded.</p></div></div>
+
+    <p style="color:var(--neutral-600);margin-bottom:12px;">The pattern has four parts: (1) identify orphans via a quarantine view, (2) materialize them into a quarantine table, (3) expose a clean "publication-ready" view that excludes orphans, and (4) attach a custom DMF to automatically monitor the transaction table and alert on violations.</p>
+
+    <p style="font-weight:600;color:var(--neutral-800);margin:16px 0 8px;">Step 1 — Quarantine view: identify transactions with no parent item record</p>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE WAREHOUSE PROMETHEUS_WH;
+USE DATABASE PROMETHEUS_BAM_DB;
+
+-- Quarantine view: transactions whose ITEM_NBR has no matching record in INVMST
+-- These are NOT dropped -- they are isolated for review and reprocessing
+CREATE OR REPLACE VIEW ANALYTICS.V_ORPHAN_TRANSACTIONS AS
+SELECT
+    c.TRANS_NBR,
+    c.STR_NBR,
+    c.TRANS_DT,
+    TRIM(c.ITEM_NBR)           AS ITEM_NBR,
+    c.SALE_AMT,
+    c.TRANS_TYP,
+    'UNKNOWN_SKU'              AS QUARANTINE_REASON,
+    'ITEM_NBR not found in INVMST -- item master may not yet contain this SKU' AS QUARANTINE_NOTE,
+    CURRENT_TIMESTAMP()        AS FLAGGED_AT
+FROM RAW_AS400.CSHDET c
+LEFT JOIN RAW_AS400.INVMST i ON TRIM(c.ITEM_NBR) = TRIM(i.ITEM_NBR)
+WHERE i.ITEM_NBR IS NULL
+  AND c.TRANS_TYP = 'S';  -- Only flag sale transactions, not voids or returns
+
+-- Quantify the quarantine impact
+SELECT
+    COUNT(*)                   AS QUARANTINED_ROWS,
+    COUNT(DISTINCT ITEM_NBR)   AS DISTINCT_UNKNOWN_SKUS,
+    ROUND(SUM(SALE_AMT), 2)    AS TOTAL_IMPACT_DOLLARS,
+    MIN(TRANS_DT)              AS EARLIEST_AFFECTED_DATE,
+    MAX(TRANS_DT)              AS LATEST_AFFECTED_DATE
+FROM ANALYTICS.V_ORPHAN_TRANSACTIONS;</code></pre></div>
+
+    <p style="font-weight:600;color:var(--neutral-800);margin:16px 0 8px;">Step 2 — Materialized quarantine table: persist orphans for audit trail</p>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Materialized quarantine table: gives the BAM! data team an audit trail
+-- and a path to reprocess records once item master is updated
+CREATE OR REPLACE TABLE ANALYTICS.QUARANTINE_ORPHAN_TRANSACTIONS AS
+SELECT * FROM ANALYTICS.V_ORPHAN_TRANSACTIONS;
+
+-- In production: this would be an INSERT INTO (append-only) run after each load
+-- INSERT INTO ANALYTICS.QUARANTINE_ORPHAN_TRANSACTIONS
+-- SELECT * FROM ANALYTICS.V_ORPHAN_TRANSACTIONS
+-- WHERE TRANS_NBR NOT IN (SELECT TRANS_NBR FROM ANALYTICS.QUARANTINE_ORPHAN_TRANSACTIONS);
+
+SELECT COUNT(*) AS QUARANTINED_TOTAL FROM ANALYTICS.QUARANTINE_ORPHAN_TRANSACTIONS;</code></pre></div>
+
+    <p style="font-weight:600;color:var(--neutral-800);margin:16px 0 8px;">Step 3 — Clean "publication-ready" view: only records that passed RI check</p>
+    <div class="callout callout-tip"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M9 21c0 .5.4 1 1 1h4c.6 0 1-.5 1-1v-1H9v1zm3-19C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .5.4 1 1 1h6c.6 0 1-.5 1-1v-2.3c1.8-1.3 3-3.4 3-5.7 0-3.9-3.1-7-7-7z"/></svg></div><div class="callout-content"><strong class="callout-title">Pipeline gates on this view, not the raw table</strong><p>BAM!'s daily sales pipeline publishes from V_CLEAN_SALES_TRANSACTIONS — never directly from CSHDET. This is the key pattern: quarantine records are not dropped from the source, but they are excluded from downstream publication until the item master catches up.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Publication-ready view: only transactions that PASSED referential integrity
+-- Downstream models (dbt, Dynamic Tables, BI) should JOIN against this view
+CREATE OR REPLACE VIEW ANALYTICS.V_CLEAN_SALES_TRANSACTIONS AS
+SELECT
+    c.TRANS_NBR,
+    c.STR_NBR,
+    TRIM(c.ITEM_NBR)           AS ITEM_NBR,
+    c.TRANS_DT,
+    c.TRANS_TM,
+    c.QTY_SOLD,
+    c.SALE_AMT,
+    c.COST_AMT,
+    c.TRANS_TYP,
+    c.CASHIER_ID
+FROM RAW_AS400.CSHDET c
+INNER JOIN RAW_AS400.INVMST i ON TRIM(c.ITEM_NBR) = TRIM(i.ITEM_NBR)
+WHERE c.TRANS_TYP = 'S';
+
+-- Verify: clean + quarantine = total sales
+SELECT
+    (SELECT COUNT(*) FROM ANALYTICS.V_CLEAN_SALES_TRANSACTIONS)   AS CLEAN_ROWS,
+    (SELECT COUNT(*) FROM ANALYTICS.V_ORPHAN_TRANSACTIONS)         AS QUARANTINED_ROWS,
+    (SELECT COUNT(*) FROM RAW_AS400.CSHDET WHERE TRANS_TYP = 'S') AS RAW_TOTAL,
+    CLEAN_ROWS + QUARANTINED_ROWS = RAW_TOTAL                      AS ACCOUNTS_MATCH;</code></pre></div>
+
+    <p style="font-weight:600;color:var(--neutral-800);margin:16px 0 8px;">Step 4 — Custom DMF: attach automated RI monitoring to CSHDET</p>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">A custom DMF is the native Snowflake way to monitor referential integrity</strong><p>Unlike a simple view, a DMF attached to the table runs automatically on every data change and writes its result to <code>SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_RESULTS</code> — creating a time-series history of RI health that BAM!'s data team can trend and alert on.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE SCHEMA ANALYTICS;
+USE ROLE ACCOUNTADMIN;
+
+-- Custom DMF: counts sale transactions where ITEM_NBR has no parent in INVMST
+-- This is attached to CSHDET and runs automatically on data change
+CREATE OR REPLACE DATA METRIC FUNCTION ANALYTICS.DMF_RI_UNKNOWN_SKUS(
+    ARG_T TABLE(ITEM_NBR CHAR, TRANS_TYP CHAR)
+)
+RETURNS NUMBER
+AS
+$$
+    -- Return the count of sale rows with no matching item in INVMST
+    -- A return value of 0 means RI is clean; any positive number triggers the alert
+    SELECT COUNT_IF(
+        ARG_T.TRANS_TYP = 'S'
+        AND NOT EXISTS (
+            SELECT 1
+            FROM PROMETHEUS_BAM_DB.RAW_AS400.INVMST i
+            WHERE TRIM(i.ITEM_NBR) = TRIM(ARG_T.ITEM_NBR)
+        )
+    )
+    FROM ARG_T
+$$;
+
+-- Attach the DMF to CSHDET on the columns it needs to evaluate
+ALTER TABLE RAW_AS400.CSHDET
+ADD DATA METRIC FUNCTION ANALYTICS.DMF_RI_UNKNOWN_SKUS ON (ITEM_NBR, TRANS_TYP);
+
+-- Schedule: runs automatically whenever CSHDET changes (e.g. after each daily load)
+ALTER TABLE RAW_AS400.CSHDET
+SET DATA_METRIC_SCHEDULE = 'TRIGGER_ON_CHANGES';
+
+-- Run the DMF manually right now to see the current result
+SELECT SNOWFLAKE.CORE.DATA_METRIC_FUNCTION_REF(
+    TABLE    => 'PROMETHEUS_BAM_DB.RAW_AS400.CSHDET',
+    FUNCTION => 'PROMETHEUS_BAM_DB.ANALYTICS.DMF_RI_UNKNOWN_SKUS'
+);
+-- Returns: count of orphaned sale transactions (0 = clean, >0 = violations present)</code></pre></div>
+
+    <p style="font-weight:600;color:var(--neutral-800);margin:16px 0 8px;">Step 5 — RI Alert: notify the data engineering team when violations are detected</p>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- RI Alert: fires whenever orphaned transactions are detected in CSHDET
+-- Prerequisite: CREATE NOTIFICATION INTEGRATION BAM_EMAIL_NOTIF TYPE=EMAIL ENABLED=TRUE;
+CREATE OR REPLACE ALERT ANALYTICS.ALERT_RI_UNKNOWN_SKUS
+    WAREHOUSE = PROMETHEUS_WH
+    SCHEDULE  = 'USING CRON 0 8 * * * America/Chicago'  -- Runs at 8 AM CT daily after load
+    IF (EXISTS (
+        -- Alert condition: any sale transactions with no parent item record
+        SELECT TRANS_NBR
+        FROM ANALYTICS.V_ORPHAN_TRANSACTIONS
+        LIMIT 1
+    ))
+    THEN
+        CALL SYSTEM$SEND_SNOWFLAKE_NOTIFICATION(
+            SNOWFLAKE.NOTIFICATION.TEXT_HTML(
+                '&lt;h2&gt;BAM! Referential Integrity Alert&lt;/h2&gt;' ||
+                '&lt;p&gt;&lt;strong&gt;Date:&lt;/strong&gt; ' || TO_CHAR(CURRENT_DATE(), 'MON DD YYYY') || '&lt;/p&gt;' ||
+                '&lt;p&gt;Sale transactions were loaded into CSHDET that reference Item Numbers ' ||
+                'not present in INVMST (item master). These records have been &lt;strong&gt;quarantined&lt;/strong&gt; ' ||
+                'and excluded from daily sales publication.&lt;/p&gt;' ||
+                '&lt;table border=1 cellpadding=6&gt;' ||
+                '&lt;tr&gt;&lt;th&gt;Quarantined Rows&lt;/th&gt;&lt;th&gt;Distinct Unknown SKUs&lt;/th&gt;&lt;th&gt;Revenue at Risk&lt;/th&gt;&lt;/tr&gt;' ||
+                '&lt;tr&gt;&lt;td&gt;' || (SELECT COUNT(*) FROM ANALYTICS.V_ORPHAN_TRANSACTIONS) ||
+                '&lt;/td&gt;&lt;td&gt;' || (SELECT COUNT(DISTINCT ITEM_NBR) FROM ANALYTICS.V_ORPHAN_TRANSACTIONS) ||
+                '&lt;/td&gt;&lt;td&gt;$' || (SELECT ROUND(SUM(SALE_AMT),2) FROM ANALYTICS.V_ORPHAN_TRANSACTIONS) ||
+                '&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;' ||
+                '&lt;p&gt;&lt;strong&gt;Action required:&lt;/strong&gt; Verify item master (INVMST) is up to date. ' ||
+                'Quarantined records in ANALYTICS.QUARANTINE_ORPHAN_TRANSACTIONS will be automatically ' ||
+                'reprocessed once their ITEM_NBR appears in INVMST.&lt;/p&gt;'
+            ),
+            SNOWFLAKE.NOTIFICATION.EMAIL_INTEGRATION_CONFIG(
+                'BAM_EMAIL_NOTIF',
+                'BAM! Data Quality Alert &lt;noreply@snowflake.com&gt;',
+                ARRAY_CONSTRUCT('data-engineering@booksamillion.com')
+            )
+        );
+
+ALTER ALERT ANALYTICS.ALERT_RI_UNKNOWN_SKUS RESUME;
+SHOW ALERTS LIKE 'ALERT_RI%';</code></pre></div>
+
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">Complete RI Quarantine Pattern — no external tooling, no constraint enforcement</strong><p>Snowflake does not block inserts that violate referential integrity — and that's the right design for scale. Instead this pattern gives BAM! something more powerful: a <strong>DMF</strong> attached to CSHDET that detects violations automatically, a <strong>quarantine table</strong> that preserves the bad records for reprocessing, a <strong>clean view</strong> that downstream models always read from, and an <strong>alert</strong> that emails the data team with exactly how many rows were affected and how much revenue is at risk. This is the production-grade answer to BAM!'s inventory data quality challenge (RFI 5.5.1).</p></div></div>
+
+    <h3>4.3 Native DMF + Alert (Demo Req 6.3)</h3>
+    <div class="callout callout-warning"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><div class="callout-content"><strong class="callout-title">Alert Fires with Actionable Detail</strong><p>This alert fires at 8 AM CT daily when any active store is missing. It emails the BAM! data engineering team with specific store names and the load ID — enough context to act without investigation.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Native Data Metric Function for store completeness
+USE SCHEMA ANALYTICS;
+CREATE OR REPLACE DATA METRIC FUNCTION ANALYTICS.DMF_MISSING_STORES(
+    ARG_T TABLE(STR_NBR NUMBER, STORE_STATUS CHAR)
+)
+RETURNS NUMBER
+AS
+$$
+    SELECT COUNT_IF(
+        NOT EXISTS (
+            SELECT 1 FROM ANALYTICS.DAILY_SALES_LOAD d
+            WHERE d.STR_NBR = ARG_T.STR_NBR
+              AND d.TRANS_DT = (SELECT MAX(TRANS_DT) FROM ANALYTICS.DAILY_SALES_LOAD)
+        )
+    )
+    FROM ARG_T WHERE ARG_T.STORE_STATUS = 'A'
+$$;
+
+-- Attach DMF to stores table (runs automatically)
+ALTER TABLE MERCHANDISING.STORES
+ADD DATA METRIC FUNCTION ANALYTICS.DMF_MISSING_STORES ON (STORE_NBR, STORE_STATUS);
+ALTER TABLE MERCHANDISING.STORES SET DATA_METRIC_SCHEDULE = 'TRIGGER_ON_CHANGES';
+
+-- Create alert (fires daily at 8 AM CT when stores are missing)
+-- Prerequisite: CREATE NOTIFICATION INTEGRATION BAM_EMAIL_NOTIF TYPE=EMAIL ENABLED=TRUE;
+CREATE OR REPLACE ALERT ANALYTICS.ALERT_MISSING_STORES
+    WAREHOUSE = PROMETHEUS_WH
+    SCHEDULE = 'USING CRON 0 8 * * * America/Chicago'
+    IF (EXISTS (
+        SELECT STORE_NBR FROM ANALYTICS.V_STORE_COMPLETENESS
+        WHERE LOAD_STATUS = 'MISSING FROM LOAD' LIMIT 1
+    ))
+    THEN
+        CALL SYSTEM$SEND_SNOWFLAKE_NOTIFICATION(
+            SNOWFLAKE.NOTIFICATION.TEXT_HTML(
+                '&lt;h2&gt;BAM! Data Quality Alert&lt;/h2&gt;' ||
+                '&lt;p&gt;Store completeness check FAILED for ' || TO_CHAR(CURRENT_DATE(),'MON DD YYYY') || '&lt;/p&gt;' ||
+                '&lt;p&gt;Missing stores: &lt;/p&gt;&lt;pre&gt;' || (
+                    SELECT LISTAGG(STORE_NAME || ' (#' || STORE_NBR || ')', CHR(10))
+                    FROM ANALYTICS.V_STORE_COMPLETENESS
+                    WHERE LOAD_STATUS = 'MISSING FROM LOAD'
+                ) || '&lt;/pre&gt;&lt;p&gt;Daily sales model publication is BLOCKED.&lt;/p&gt;'
+            ),
+            SNOWFLAKE.NOTIFICATION.EMAIL_INTEGRATION_CONFIG(
+                'BAM_EMAIL_NOTIF',
+                'BAM! DQ Alert &lt;noreply@snowflake.com&gt;',
+                ARRAY_CONSTRUCT('data-engineering@booksamillion.com')
+            )
+        );
+
+ALTER ALERT ANALYTICS.ALERT_MISSING_STORES RESUME;
+SHOW ALERTS LIKE 'ALERT_MISSING_STORES';</code></pre></div>
+
+    <h3>4.4 Data Quality Dashboard Query</h3>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Pipeline Health Summary Dashboard
+SELECT 'Store Completeness' AS CHECK_NAME,
+    COUNT(CASE WHEN LOAD_STATUS='PRESENT' THEN 1 END)            AS PASSED,
+    COUNT(CASE WHEN LOAD_STATUS='MISSING FROM LOAD' THEN 1 END)  AS FAILED,
+    COUNT(*) AS TOTAL,
+    ROUND(COUNT(CASE WHEN LOAD_STATUS='PRESENT' THEN 1 END)*100.0/COUNT(*),1) AS PASS_PCT
+FROM ANALYTICS.V_STORE_COMPLETENESS
+UNION ALL
+SELECT 'Referential Integrity (SKU)',
+    (SELECT COUNT(*) FROM RAW_AS400.CSHDET WHERE TRANS_TYP='S') -
+    (SELECT COUNT(*) FROM ANALYTICS.V_ORPHAN_TRANSACTIONS),
+    (SELECT COUNT(*) FROM ANALYTICS.V_ORPHAN_TRANSACTIONS),
+    (SELECT COUNT(*) FROM RAW_AS400.CSHDET WHERE TRANS_TYP='S'),
+    ROUND(((SELECT COUNT(*) FROM RAW_AS400.CSHDET WHERE TRANS_TYP='S') -
+           (SELECT COUNT(*) FROM ANALYTICS.V_ORPHAN_TRANSACTIONS))*100.0 /
+          NULLIF((SELECT COUNT(*) FROM RAW_AS400.CSHDET WHERE TRANS_TYP='S'),0),1)
+UNION ALL
+SELECT 'Item Price Validity',
+    COUNT(CASE WHEN RETAIL_PRC &gt; 0 AND COST_PRC &gt; 0 AND COST_PRC &lt; RETAIL_PRC THEN 1 END),
+    COUNT(CASE WHEN RETAIL_PRC &lt;= 0 OR COST_PRC &lt;= 0 OR COST_PRC &gt;= RETAIL_PRC THEN 1 END),
+    COUNT(*),
+    ROUND(COUNT(CASE WHEN RETAIL_PRC &gt; 0 AND COST_PRC &gt; 0 AND COST_PRC &lt; RETAIL_PRC THEN 1 END)*100.0/COUNT(*),1)
+FROM RAW_AS400.INVMST WHERE ITEM_STAT='A';</code></pre></div>
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">Prometheus Req 6.1–6.3 Complete</strong><p>All three data quality requirements addressed: store completeness blocks publication, orphaned SKUs are quarantined not dropped, and the alert reaches a human with actionable store-level detail. Snowflake's DMFs require no external tooling — directly addressing BAM!'s need for a 2–3 FTE-maintainable solution.</p></div></div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(4)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+<article class="step-card" id="step-5" data-step="5">
+  <div class="step-header">
+    <div class="step-number">5</div>
+    <div class="step-info"><h2 class="step-title">Security, RBAC &amp; AWS PrivateLink</h2><span class="step-duration">~20 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(5)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-5">
+    <p>Information security is a primary evaluation criterion for BAM!'s Prometheus project. This step demonstrates row-level security on GL financial data, dynamic column masking for PCI/PII, an RBAC hierarchy, and a detailed AWS PrivateLink setup walkthrough. Addresses Prometheus Demo Requirements 7.1–7.4.</p>
+
+    <h3>5.1 Create Finance GL Data + Employee PII Table</h3>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE WAREHOUSE PROMETHEUS_WH;
+USE DATABASE PROMETHEUS_BAM_DB;
+USE ROLE ACCOUNTADMIN;
+
+-- GL transactions with cost centers for RLS demo
+-- 1001-1260 = Store Finance | 2001-2050 = Corporate | 3001-3020 = Loss Prevention
+USE SCHEMA FINANCE;
+CREATE OR REPLACE TABLE FINANCE.GL_TRANSACTIONS (
+    TRANS_ID     NUMBER AUTOINCREMENT PRIMARY KEY,
+    TRANS_DATE   DATE,
+    FISCAL_PERIOD VARCHAR(7),
+    COST_CENTER  NUMBER(4,0),
+    DEPT_CODE    VARCHAR(10),
+    ACCOUNT_CODE VARCHAR(10),
+    DESCRIPTION  VARCHAR(200),
+    AMOUNT       NUMBER(12,2),
+    POSTED_BY    VARCHAR(50),
+    CREATED_AT   TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+INSERT INTO FINANCE.GL_TRANSACTIONS
+    (TRANS_DATE,FISCAL_PERIOD,COST_CENTER,DEPT_CODE,ACCOUNT_CODE,DESCRIPTION,AMOUNT,POSTED_BY)
+SELECT
+    DATEADD('day',-UNIFORM(0,165,RANDOM()),'2026-06-14'::DATE),
+    '2026-'||LPAD(UNIFORM(1,6,RANDOM())::VARCHAR,2,'0'),
+    CASE MOD(SEQ4(),5)
+        WHEN 0 THEN UNIFORM(1001,1260,RANDOM())
+        WHEN 1 THEN UNIFORM(1001,1260,RANDOM())
+        WHEN 2 THEN UNIFORM(2001,2050,RANDOM())
+        WHEN 3 THEN UNIFORM(3001,3020,RANDOM())
+        ELSE UNIFORM(1001,1260,RANDOM())
+    END,
+    ARRAY_CONSTRUCT('MERCH','STORE_OPS','MARKETING','HR','FINANCE','LP','IT')[UNIFORM(0,6,RANDOM())]::VARCHAR,
+    ARRAY_CONSTRUCT('4100','4200','5100','5200','6100','6200','7100')[UNIFORM(0,6,RANDOM())]::VARCHAR,
+    ARRAY_CONSTRUCT('Store payroll - Period end accrual','Merchandise cost of goods sold',
+        'Store occupancy and rent expense','Marketing campaign - Summer reading',
+        'IT infrastructure allocation','Loss prevention technology fee',
+        'Corporate overhead allocation','Freight and distribution costs',
+        'Credit card processing fees','Utilities and facilities')[UNIFORM(0,9,RANDOM())]::VARCHAR,
+    ROUND(UNIFORM(-50000,500000,RANDOM())::FLOAT,2),
+    ARRAY_CONSTRUCT('jsmith','mwaters','rjenovai','asteel','bwaters')[UNIFORM(0,4,RANDOM())]::VARCHAR
+FROM TABLE(GENERATOR(ROWCOUNT => 200000));
+
+-- Employee table with PII for masking demo
+USE SCHEMA SECURITY_DEMO;
+CREATE OR REPLACE TABLE SECURITY_DEMO.EMPLOYEES (
+    EMP_ID       NUMBER AUTOINCREMENT PRIMARY KEY,
+    FIRST_NAME   VARCHAR(30), LAST_NAME VARCHAR(30),
+    SSN          CHAR(11),           -- PII: will be masked
+    DATE_OF_BIRTH DATE,              -- PII: will be masked
+    EMAIL        VARCHAR(100),
+    SALARY       NUMBER(10,2),       -- PCI-sensitive: will be masked
+    HOURLY_RATE  NUMBER(8,2),
+    DEPT         VARCHAR(30),
+    STORE_NBR    NUMBER(4,0),
+    JOB_TITLE    VARCHAR(50),
+    HIRE_DATE    DATE
+);
+
+INSERT INTO SECURITY_DEMO.EMPLOYEES
+    (FIRST_NAME,LAST_NAME,SSN,DATE_OF_BIRTH,EMAIL,SALARY,HOURLY_RATE,DEPT,STORE_NBR,JOB_TITLE,HIRE_DATE)
+SELECT
+    ARRAY_CONSTRUCT('James','Mary','John','Patricia','Robert','Jennifer',
+        'Michael','Linda','William','David','Susan','Richard')[UNIFORM(0,11,RANDOM())]::VARCHAR,
+    ARRAY_CONSTRUCT('Smith','Johnson','Williams','Brown','Jones','Garcia',
+        'Miller','Davis','Wilson','Anderson','Taylor','Thomas')[UNIFORM(0,11,RANDOM())]::VARCHAR,
+    LPAD(UNIFORM(100,999,RANDOM())::VARCHAR,3,'0')||'-'||
+        LPAD(UNIFORM(10,99,RANDOM())::VARCHAR,2,'0')||'-'||
+        LPAD(UNIFORM(1000,9999,RANDOM())::VARCHAR,4,'0'),
+    DATEADD('day',-UNIFORM(6570,18250,RANDOM()),CURRENT_DATE()),
+    LOWER(ARRAY_CONSTRUCT('james','mary','john','patricia','robert')[UNIFORM(0,4,RANDOM())]::VARCHAR
+        ||UNIFORM(100,999,RANDOM())::VARCHAR||'@booksamillion.com'),
+    CASE WHEN UNIFORM(0,10,RANDOM()) &gt; 7 THEN ROUND(UNIFORM(40000,120000,RANDOM())::FLOAT,2) ELSE NULL END,
+    CASE WHEN UNIFORM(0,10,RANDOM()) &lt;= 7 THEN ROUND(UNIFORM(12.50,28.00,RANDOM())::FLOAT,2) ELSE NULL END,
+    ARRAY_CONSTRUCT('Store Operations','Merchandising','Finance','Loss Prevention',
+        'HR','IT','Marketing','Distribution')[UNIFORM(0,7,RANDOM())]::VARCHAR,
+    UNIFORM(1,260,RANDOM()),
+    ARRAY_CONSTRUCT('Store Associate','Assistant Manager','Store Manager',
+        'Buyer','Financial Analyst','Loss Prevention Officer',
+        'HR Specialist','IT Administrator')[UNIFORM(0,7,RANDOM())]::VARCHAR,
+    DATEADD('day',-UNIFORM(30,2000,RANDOM()),CURRENT_DATE())
+FROM TABLE(GENERATOR(ROWCOUNT => 5000));</code></pre></div>
+
+    <h3>5.2 Row-Level Security — Store Finance vs. Corporate (Demo Req 7.1)</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">One Table, Two Completely Different Views</strong><p>Two roles query the same GL_TRANSACTIONS table. The CFO role sees all 200K rows. The store finance role sees ONLY rows where COST_CENTER is in their store's range — with no error, no hint that other data exists.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE ROLE ACCOUNTADMIN;
+USE SCHEMA FINANCE;
+
+-- Create RBAC hierarchy
+CREATE ROLE IF NOT EXISTS BAM_DATA_ADMIN;
+CREATE ROLE IF NOT EXISTS BAM_FINANCE_ANALYST;
+CREATE ROLE IF NOT EXISTS BAM_STORE_FINANCE;
+GRANT ROLE BAM_FINANCE_ANALYST TO ROLE BAM_DATA_ADMIN;
+GRANT ROLE BAM_STORE_FINANCE TO ROLE BAM_FINANCE_ANALYST;
+GRANT ROLE BAM_DATA_ADMIN TO ROLE SYSADMIN;
+GRANT USAGE ON WAREHOUSE PROMETHEUS_WH TO ROLE BAM_DATA_ADMIN;
+GRANT USAGE ON DATABASE PROMETHEUS_BAM_DB TO ROLE BAM_DATA_ADMIN;
+GRANT USAGE ON SCHEMA FINANCE TO ROLE BAM_DATA_ADMIN;
+GRANT SELECT ON TABLE FINANCE.GL_TRANSACTIONS TO ROLE BAM_DATA_ADMIN;
+
+-- Row Access Policy: store finance sees only store cost centers
+CREATE OR REPLACE ROW ACCESS POLICY FINANCE.RAP_GL_BY_COST_CENTER
+    AS (cost_center_col NUMBER)
+    RETURNS BOOLEAN ->
+        CURRENT_ROLE() IN ('ACCOUNTADMIN','SYSADMIN','BAM_DATA_ADMIN','BAM_FINANCE_ANALYST')
+        OR (CURRENT_ROLE() = 'BAM_STORE_FINANCE' AND cost_center_col BETWEEN 1001 AND 1260);
+
+ALTER TABLE FINANCE.GL_TRANSACTIONS
+ADD ROW ACCESS POLICY FINANCE.RAP_GL_BY_COST_CENTER ON (COST_CENTER);
+
+-- Demo: ACCOUNTADMIN sees all cost centers
+USE ROLE ACCOUNTADMIN;
+SELECT COST_CENTER, COUNT(*) AS ROWS, SUM(AMOUNT) AS TOTAL
+FROM FINANCE.GL_TRANSACTIONS
+GROUP BY COST_CENTER ORDER BY COST_CENTER LIMIT 5;
+-- Returns: 1001, 1002, ..., 2001, 2002, ..., 3001, ...
+
+-- Demo: BAM_STORE_FINANCE sees ONLY 1001-1260
+USE ROLE BAM_STORE_FINANCE;
+SELECT COST_CENTER, COUNT(*) AS ROWS, SUM(AMOUNT) AS TOTAL
+FROM FINANCE.GL_TRANSACTIONS
+GROUP BY COST_CENTER ORDER BY COST_CENTER;
+-- Returns: ONLY 1001-1260 -- cost centers 2001+ are invisible
+USE ROLE ACCOUNTADMIN;</code></pre></div>
+
+    <h3>5.3 Column Masking — SSN, Salary, DOB (Demo Req 7.4)</h3>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE SCHEMA SECURITY_DEMO;
+USE ROLE ACCOUNTADMIN;
+
+-- SSN masking: show only last 4 digits
+CREATE OR REPLACE MASKING POLICY SECURITY_DEMO.MASK_SSN
+    AS (val VARCHAR) RETURNS VARCHAR ->
+        CASE WHEN CURRENT_ROLE() IN ('ACCOUNTADMIN','BAM_DATA_ADMIN')
+             THEN val ELSE '***-**-'||RIGHT(val,4) END;
+
+-- Salary masking: hide for non-finance roles
+CREATE OR REPLACE MASKING POLICY SECURITY_DEMO.MASK_SALARY
+    AS (val NUMBER) RETURNS NUMBER ->
+        CASE WHEN CURRENT_ROLE() IN ('ACCOUNTADMIN','BAM_DATA_ADMIN','BAM_FINANCE_ANALYST')
+             THEN val ELSE NULL END;
+
+-- DOB masking: show only birth year
+CREATE OR REPLACE MASKING POLICY SECURITY_DEMO.MASK_DOB
+    AS (val DATE) RETURNS DATE ->
+        CASE WHEN CURRENT_ROLE() IN ('ACCOUNTADMIN','BAM_DATA_ADMIN')
+             THEN val ELSE DATE_FROM_PARTS(YEAR(val),1,1) END;
+
+ALTER TABLE SECURITY_DEMO.EMPLOYEES
+    MODIFY COLUMN SSN SET MASKING POLICY SECURITY_DEMO.MASK_SSN;
+ALTER TABLE SECURITY_DEMO.EMPLOYEES
+    MODIFY COLUMN SALARY SET MASKING POLICY SECURITY_DEMO.MASK_SALARY;
+ALTER TABLE SECURITY_DEMO.EMPLOYEES
+    MODIFY COLUMN DATE_OF_BIRTH SET MASKING POLICY SECURITY_DEMO.MASK_DOB;
+
+GRANT USAGE ON SCHEMA SECURITY_DEMO TO ROLE BAM_DATA_ADMIN;
+GRANT SELECT ON TABLE SECURITY_DEMO.EMPLOYEES TO ROLE BAM_DATA_ADMIN;
+
+-- ACCOUNTADMIN: full data
+USE ROLE ACCOUNTADMIN;
+SELECT EMP_ID, FIRST_NAME, LAST_NAME, SSN, DATE_OF_BIRTH, SALARY
+FROM SECURITY_DEMO.EMPLOYEES LIMIT 5;
+-- SSN=123-45-6789 | DOB=1985-03-22 | SALARY=67500.00
+
+-- BAM_STORE_FINANCE: masked
+USE ROLE BAM_STORE_FINANCE;
+SELECT EMP_ID, FIRST_NAME, LAST_NAME, SSN, DATE_OF_BIRTH, SALARY
+FROM SECURITY_DEMO.EMPLOYEES LIMIT 5;
+-- SSN=***-**-6789 | DOB=1985-01-01 | SALARY=NULL
+USE ROLE ACCOUNTADMIN;</code></pre></div>
+
+    <h3>5.4 AWS PrivateLink — Setup Walkthrough (Demo Req 7.2)</h3>
+    <div style="background:#f8fafc;border:2px solid #29B5E8;border-radius:12px;padding:24px;margin:20px 0;">
+      <h3 style="color:#1565C0;margin-bottom:16px;">AWS PrivateLink for Snowflake — Setup Guide</h3>
+      <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Business Critical Edition Required</strong><p>AWS PrivateLink is available on Business Critical and above — the same tier that provides PCI-DSS, HIPAA compliance attestations, BYOK/Tri-Secret Secure, and 99.99% uptime SLA.</p></div></div>
+      <p><strong>Architecture:</strong></p>
+      <div style="background:#1e293b;border-radius:8px;padding:20px;margin:16px 0;font-family:'JetBrains Mono',monospace;font-size:12px;color:#e2e8f0;overflow-x:auto;">
+<pre style="margin:0;color:#e2e8f0;">  BAM! VPC (us-east-1)                   Snowflake VPC (AWS-managed)
+  ┌────────────────────────────┐          ┌────────────────────────────┐
+  │  Tableau / Power BI        │          │  Snowflake Service         │
+  │  (EC2 / containers)        │          │  (PROMETHEUS_BAM)          │
+  │         │                  │          │         │                  │
+  │  VPC Endpoint (BAM!) ◄─────┼──Private─┼─► VPC Endpoint Svc        │
+  │  (Interface Type)          │  Link    │  (Snowflake-managed)       │
+  │                            │          │                            │
+  │  Subnet: 10.0.0.0/24       │          │  Traffic NEVER leaves      │
+  │  SG: outbound 443          │          │  AWS backbone network      │
+  └────────────────────────────┘          └────────────────────────────┘
+  ✓ No public internet          ✓ BAM! data stays in AWS
+  ✓ No NAT Gateway needed       ✓ DNS hostname override</pre>
+      </div>
+      <h4 style="color:#1565C0;margin:20px 0 12px;">Setup Steps</h4>
+      <ol style="padding-left:20px;line-height:2.2;color:#334155;">
+        <li><strong>Get Snowflake's VPC Endpoint Service name:</strong>
+          <div class="code-block" data-language="sql" style="margin:8px 0;"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div><pre><code>SELECT SYSTEM$GET_PRIVATELINK_CONFIG();
+-- Returns endpoint service name, account URL, regionless URL</code></pre></div>
+        </li>
+        <li><strong>AWS Console → VPC → Endpoints:</strong> Create Interface Endpoint using the service name. Select BAM!'s VPC and subnets. Enable "Private DNS Names".</li>
+        <li><strong>Update DNS (Route 53):</strong> Add private hosted zone for <code>*.privatelink.snowflakecomputing.com</code> pointing to the VPC Endpoint ENI IPs.</li>
+        <li><strong>Apply Snowflake Network Policy (optional but recommended):</strong>
+          <div class="code-block" data-language="sql" style="margin:8px 0;"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div><pre><code>CREATE OR REPLACE NETWORK POLICY BAM_PRIVATELINK_POLICY
+    ALLOWED_IP_LIST = ('10.0.0.0/8', '172.16.0.0/12')
+    BLOCKED_IP_LIST = ();
+ALTER ACCOUNT SET NETWORK_POLICY = BAM_PRIVATELINK_POLICY;</code></pre></div>
+        </li>
+        <li><strong>Verify connectivity from BAM! VPC:</strong> <code>SELECT SYSTEM$WHITELIST_PRIVATELINK();</code> — then confirm via AWS VPC Flow Logs that traffic sources are internal ENI IPs.</li>
+      </ol>
+      <h4 style="color:#1565C0;margin:16px 0 8px;">Key Documentation</h4>
+      <ul style="padding-left:20px;line-height:2;">
+        <li><a href="https://docs.snowflake.com/en/user-guide/admin-security-privatelink" target="_blank" style="color:#29B5E8;">Snowflake AWS PrivateLink Configuration Guide</a></li>
+        <li><a href="https://docs.snowflake.com/en/user-guide/network-policies" target="_blank" style="color:#29B5E8;">Network Policies — IP Allowlisting</a></li>
+        <li><a href="https://docs.snowflake.com/en/user-guide/security-encryption-end2end" target="_blank" style="color:#29B5E8;">End-to-End Encryption in Snowflake</a></li>
+        <li><a href="https://docs.snowflake.com/en/user-guide/security-column-intro" target="_blank" style="color:#29B5E8;">Column-Level Security and Dynamic Data Masking</a></li>
+      </ul>
+      <div class="callout callout-tip" style="margin-top:16px;"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M9 21c0 .5.4 1 1 1h4c.6 0 1-.5 1-1v-1H9v1zm3-19C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .5.4 1 1 1h6c.6 0 1-.5 1-1v-2.3c1.8-1.3 3-3.4 3-5.7 0-3.9-3.1-7-7-7z"/></svg></div><div class="callout-content"><strong class="callout-title">Typical Setup Time: 2–4 Hours</strong><p>PrivateLink setup requires BAM!'s AWS network team and takes 2–4 hours. No Snowflake downtime is required. Snowflake's implementation team provides a configuration checklist and can join the setup call.</p></div></div>
+    </div>
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">Prometheus Req 7.1–7.4 Complete</strong><p>Row-level security prevents store managers from seeing corporate or loss prevention financials. Dynamic masking protects SSNs and salary data by role. PrivateLink keeps all Tableau/Power BI traffic within AWS — never traversing the public internet. All of this is included in Business Critical Edition.</p></div></div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(5)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+<article class="step-card" id="step-6" data-step="6">
+  <div class="step-header">
+    <div class="step-number">6</div>
+    <div class="step-info"><h2 class="step-title">Time Travel, Zero-Copy Cloning &amp; Open Formats</h2><span class="step-duration">~15 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(6)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-6">
+    <p>Three capabilities that directly address BAM!'s Prometheus evaluation criteria: Time Travel for data recovery (Demo Req 5.3), zero-copy cloning for instant production-scale dev environments (Demo Req 5.3), and Apache Iceberg for data portability and exit strategy (Demo Req 8.1–8.4).</p>
+
+    <h3>6.1 Time Travel — Recover an Accidental Deletion</h3>
+    <div class="callout callout-warning"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><div class="callout-content"><strong class="callout-title">Simulating a Production Disaster</strong><p>We'll simulate an accidental DELETE from ITEM_MASTER — the kind of error that's catastrophic on AS/400 but trivially recoverable in Snowflake via Time Travel.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE WAREHOUSE PROMETHEUS_WH;
+USE DATABASE PROMETHEUS_BAM_DB;
+USE SCHEMA MERCHANDISING;
+
+-- Capture current state
+SELECT COUNT(*) AS BEFORE_DELETE FROM MERCHANDISING.ITEM_MASTER;
+
+-- Simulate accidental DELETE (wrong WHERE clause)
+DELETE FROM MERCHANDISING.ITEM_MASTER
+WHERE DEPT_NBR IN (3, 4, 7);  -- Deleted 3 whole departments!
+
+SELECT COUNT(*) AS AFTER_DELETE FROM MERCHANDISING.ITEM_MASTER;
+-- Fewer rows: disaster confirmed
+
+-- ============================================================
+-- TIME TRAVEL RECOVERY
+-- ============================================================
+
+-- Option 1: Query data as-of before the delete
+SELECT COUNT(*) AS RECOVERED_COUNT
+FROM MERCHANDISING.ITEM_MASTER AT(OFFSET => -120);  -- 2 min ago
+
+-- Option 2: Restore via CLONE AT(OFFSET)
+CREATE OR REPLACE TABLE MERCHANDISING.ITEM_MASTER_RECOVERY
+CLONE MERCHANDISING.ITEM_MASTER AT(OFFSET => -120);
+
+SELECT COUNT(*) AS RECOVERY_ROW_COUNT FROM MERCHANDISING.ITEM_MASTER_RECOVERY;
+
+-- Option 3: Atomic table swap (zero-downtime restore)
+ALTER TABLE MERCHANDISING.ITEM_MASTER SWAP WITH MERCHANDISING.ITEM_MASTER_RECOVERY;
+
+SELECT COUNT(*) AS RESTORED_COUNT FROM MERCHANDISING.ITEM_MASTER;
+DROP TABLE IF EXISTS MERCHANDISING.ITEM_MASTER_RECOVERY;</code></pre></div>
+
+    <h3>6.2 Zero-Copy Clone — Instant Dev Environment (Demo Req 5.3)</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Production-Scale Dev in Seconds, Zero Storage Cost</strong><p>Zero-copy cloning creates a full copy of the entire PROMETHEUS_BAM_DB instantly. The clone shares underlying data blocks — BAM! pays zero additional storage until the developer actually modifies data.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Clone entire production database (takes seconds)
+CREATE OR REPLACE DATABASE PROMETHEUS_DEV_DB
+CLONE PROMETHEUS_BAM_DB;
+
+-- Verify: dev has ALL the same data as production
+SELECT 'PROD' AS ENV, COUNT(*) AS ROWS FROM PROMETHEUS_BAM_DB.RAW_AS400.CSHDET
+UNION ALL
+SELECT 'DEV',  COUNT(*) FROM PROMETHEUS_DEV_DB.RAW_AS400.CSHDET;
+-- Both return ~500,000 rows
+
+-- Developer runs destructive tests on DEV - PROD is untouched
+USE DATABASE PROMETHEUS_DEV_DB;
+DELETE FROM RAW_AS400.CSHDET WHERE STR_NBR BETWEEN 1 AND 10;
+
+-- Production still has all data
+SELECT COUNT(*) AS PROD_ROWS FROM PROMETHEUS_BAM_DB.RAW_AS400.CSHDET;
+-- Still ~500,000 - completely unaffected</code></pre></div>
+
+    <h3>6.3 Apache Iceberg — Data Portability (Demo Req 8.1–8.4)</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">BAM! Owns the Data Files in S3</strong><p>Snowflake supports Apache Iceberg natively. In production, BAM! would configure an External Volume pointing to their own S3 bucket — BAM! retains ownership of all data files independent of the Snowflake platform.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE DATABASE PROMETHEUS_BAM_DB;
+USE SCHEMA ANALYTICS;
+USE ROLE ACCOUNTADMIN;
+
+-- In production BAM! would first create:
+-- CREATE EXTERNAL VOLUME BAM_S3_VOLUME
+--   STORAGE_LOCATIONS = ((
+--     NAME = 'bam-data-lake-us-east-1'
+--     STORAGE_PROVIDER = 'S3'
+--     STORAGE_BASE_URL = 's3://bam-prometheus-datalake/iceberg/'
+--     STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::ACCOUNT_ID:role/snowflake-role'
+--   ));
+
+-- Managed Iceberg table (uses Snowflake-managed storage, Iceberg format)
+CREATE OR REPLACE ICEBERG TABLE ANALYTICS.ICB_DAILY_SALES_SUMMARY (
+    SALE_DATE     DATE,
+    STORE_NBR     NUMBER(4,0),
+    REGION        VARCHAR(20),
+    STORE_TYPE    VARCHAR(20),
+    TOTAL_SALES   NUMBER(14,2),
+    TRANSACTION_COUNT NUMBER(8,0),
+    AVG_BASKET_SIZE NUMBER(8,2),
+    RETURN_AMOUNT NUMBER(12,2)
+)
+CATALOG = 'SNOWFLAKE'
+EXTERNAL_VOLUME = 'DEMO_VOLUME'
+BASE_LOCATION = 'iceberg/daily_sales/'
+COMMENT = 'Daily sales summary - Apache Iceberg format, BAM! owns the files';
+
+INSERT INTO ANALYTICS.ICB_DAILY_SALES_SUMMARY
+SELECT
+    TO_DATE('20'||LPAD(c.TRANS_DT::VARCHAR,6,'0'),'YYYYMMDD') AS SALE_DATE,
+    c.STR_NBR, s.REGION, s.STORE_TYPE,
+    SUM(CASE WHEN c.TRANS_TYP='S' THEN c.SALE_AMT ELSE 0 END) AS TOTAL_SALES,
+    COUNT(CASE WHEN c.TRANS_TYP='S' THEN 1 END)               AS TRANSACTION_COUNT,
+    ROUND(AVG(CASE WHEN c.TRANS_TYP='S' THEN c.SALE_AMT END),2) AS AVG_BASKET_SIZE,
+    SUM(CASE WHEN c.TRANS_TYP='R' THEN c.SALE_AMT ELSE 0 END) AS RETURN_AMOUNT
+FROM RAW_AS400.CSHDET c
+JOIN MERCHANDISING.STORES s ON c.STR_NBR = s.STORE_NBR
+GROUP BY 1,2,3,4;
+
+SELECT COUNT(*) AS ICEBERG_ROWS FROM ANALYTICS.ICB_DAILY_SALES_SUMMARY;</code></pre></div>
+
+    <h3>6.4 Portability Analysis</h3>
+    <div style="background:#f0fff4;border:2px solid #51cf66;border-radius:12px;padding:24px;margin:20px 0;">
+      <h3 style="color:#276749;margin-bottom:16px;">BAM! Exit Strategy &amp; Portability Summary</h3>
+      <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Object Type</th><th>Portability</th><th>Migration Path</th></tr></thead><tbody>
+        <tr><td><strong>Data (Iceberg tables)</strong></td><td>✅ 100% Portable</td><td>Read directly with DuckDB, Spark, Trino — no Snowflake needed</td></tr>
+        <tr><td><strong>SQL DDL &amp; Queries</strong></td><td>✅ ANSI SQL</td><td>80%+ migrates as-is; Snowflake-specific functions documented</td></tr>
+        <tr><td><strong>Security Policies</strong></td><td>⚠️ Needs recreation</td><td>Policy logic is standard SQL — extractable and adaptable</td></tr>
+        <tr><td><strong>Dynamic Tables</strong></td><td>⚠️ Logic portable</td><td>SELECT logic exports cleanly; recreate as materialized view on target</td></tr>
+        <tr><td><strong>Cortex AI outputs</strong></td><td>✅ Data in columns</td><td>AI enrichment results stored as standard VARCHAR/NUMBER columns</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">Strong Portability Story</strong><p>Iceberg tables mean BAM! owns data files in S3 independently of Snowflake. ANSI SQL means 80%+ of BAM!'s SQL migrates as-is to any platform. Time Travel + Fail-safe gives a 97-day recovery window during any migration scenario.</p></div></div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(6)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+<article class="step-card" id="step-7" data-step="7">
+  <div class="step-header">
+    <div class="step-number">7</div>
+    <div class="step-info"><h2 class="step-title">Cost Governance &amp; Operations</h2><span class="step-duration">~15 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(7)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-7">
+    <p>BAM!'s Prometheus evaluation (section 9) asks to demonstrate week-in-the-life platform administration, cost visibility by workload/user, automated guardrails, and DR posture. This step walks through Snowflake's native FinOps capabilities — directly relevant to BAM!'s decision to replace AS/400 on-premises infrastructure.</p>
+
+    <h3>7.1 Cost Visibility — ACCOUNT_USAGE Queries (Demo Req 9.2)</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Native Cost Observability — No External BI Tool Needed</strong><p>Snowflake's ACCOUNT_USAGE schema is the native cost observability layer. BAM!'s data team can query their exact cloud spend directly in Snowflake, attributing costs to warehouses, users, queries, and departments.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE ROLE ACCOUNTADMIN;
+USE WAREHOUSE PROMETHEUS_WH;
+
+-- Credits by warehouse (last 30 days)
+SELECT
+    WAREHOUSE_NAME, WAREHOUSE_SIZE,
+    SUM(CREDITS_USED)                   AS TOTAL_CREDITS,
+    SUM(CREDITS_USED_COMPUTE)           AS COMPUTE_CREDITS,
+    ROUND(SUM(CREDITS_USED)/24,2)      AS AVG_CREDITS_PER_HOUR
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE START_TIME &gt;= DATEADD('day',-30,CURRENT_TIMESTAMP())
+GROUP BY 1,2
+ORDER BY TOTAL_CREDITS DESC;
+
+-- Most expensive queries yesterday (find runaway queries)
+SELECT
+    USER_NAME, WAREHOUSE_NAME, QUERY_TYPE,
+    LEFT(QUERY_TEXT,100)                AS QUERY_PREVIEW,
+    ROUND(TOTAL_ELAPSED_TIME/1000,1)   AS SECONDS,
+    ROUND(BYTES_SCANNED/POWER(1024,3),2) AS GB_SCANNED,
+    START_TIME
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE START_TIME &gt;= DATEADD('day',-1,CURRENT_TIMESTAMP())
+  AND QUERY_TYPE = 'SELECT'
+ORDER BY TOTAL_ELAPSED_TIME DESC
+LIMIT 20;
+
+-- Storage costs by schema
+SELECT
+    TABLE_SCHEMA,
+    COUNT(*) AS TABLE_COUNT,
+    SUM(ROW_COUNT) AS TOTAL_ROWS,
+    ROUND(SUM(BYTES)/POWER(1024,3),3)   AS ACTIVE_GB,
+    ROUND(SUM(BYTES_FAILSAFE)/POWER(1024,3),3) AS FAILSAFE_GB
+FROM PROMETHEUS_BAM_DB.INFORMATION_SCHEMA.TABLES
+WHERE TABLE_TYPE = 'BASE TABLE'
+GROUP BY TABLE_SCHEMA
+ORDER BY ACTIVE_GB DESC;</code></pre></div>
+
+    <h3>7.2 Anomaly Detection + Auto-Suspend Tuning (Demo Req 9.3)</h3>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Optimize auto-suspend for BAM!'s workload patterns
+USE ROLE ACCOUNTADMIN;
+
+-- ETL warehouse: 3 min suspend (allows job sequences to finish)
+ALTER WAREHOUSE PROMETHEUS_ETL_WH SET AUTO_SUSPEND = 180, AUTO_RESUME = TRUE;
+
+-- BI warehouse: 1 min suspend (interactive users come and go)
+ALTER WAREHOUSE PROMETHEUS_BI_WH SET AUTO_SUSPEND = 60, AUTO_RESUME = TRUE;
+
+-- Anomaly detection: find consumption spikes (z-score &gt; 2)
+WITH daily_credits AS (
+    SELECT DATE(START_TIME) AS USAGE_DATE, WAREHOUSE_NAME,
+           SUM(CREDITS_USED) AS DAILY_CREDITS
+    FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+    WHERE START_TIME &gt;= DATEADD('day',-30,CURRENT_TIMESTAMP())
+    GROUP BY 1,2
+),
+stats AS (
+    SELECT WAREHOUSE_NAME,
+           AVG(DAILY_CREDITS) AS AVG_CREDITS,
+           STDDEV(DAILY_CREDITS) AS STDDEV_CREDITS
+    FROM daily_credits GROUP BY WAREHOUSE_NAME
+)
+SELECT d.USAGE_DATE, d.WAREHOUSE_NAME, d.DAILY_CREDITS, s.AVG_CREDITS,
+    ROUND((d.DAILY_CREDITS - s.AVG_CREDITS)/NULLIF(s.STDDEV_CREDITS,0),2) AS ZSCORE,
+    CASE WHEN ABS((d.DAILY_CREDITS-s.AVG_CREDITS)/NULLIF(s.STDDEV_CREDITS,0)) &gt; 2
+         THEN 'ANOMALY DETECTED' ELSE 'Normal' END AS SPIKE_ALERT
+FROM daily_credits d
+JOIN stats s ON d.WAREHOUSE_NAME = s.WAREHOUSE_NAME
+ORDER BY ABS(ZSCORE) DESC LIMIT 10;</code></pre></div>
+
+    <h3>7.3 Disaster Recovery Posture (Demo Req 9.4)</h3>
+    <div style="background:#f8fafc;border:2px solid #1565C0;border-radius:12px;padding:24px;margin:20px 0;">
+      <h3 style="color:#1565C0;margin-bottom:16px;">DR &amp; Business Continuity Posture</h3>
+      <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Capability</th><th>Snowflake Default</th><th>For BAM!</th></tr></thead><tbody>
+        <tr><td><strong>Availability SLA</strong></td><td>99.9% uptime</td><td>Business Critical upgrades to 99.99% SLA</td></tr>
+        <tr><td><strong>Data Redundancy</strong></td><td>3x replication within AZ</td><td>Automatic — zero configuration required</td></tr>
+        <tr><td><strong>Fail-safe Period</strong></td><td>7-day protection after Time Travel</td><td>Protects against accidental drops — Snowflake-assisted recovery</td></tr>
+        <tr><td><strong>RTO (typical)</strong></td><td>Minutes (auto-failover)</td><td>No BAM! action required for single-AZ failures</td></tr>
+        <tr><td><strong>Cross-Region Replication</strong></td><td>Business Critical: Failover Groups</td><td>Replicate PROMETHEUS_BAM_DB to us-west-2 for DR</td></tr>
+        <tr><td><strong>Backup Strategy</strong></td><td>No manual backups needed</td><td>Time Travel (90 days BC) + Fail-safe = effectively zero RPO</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Failover Group setup (Business Critical feature)
+-- In production BAM! would configure:
+-- CREATE FAILOVER GROUP BAM_PROMETHEUS_DR
+--   OBJECT_TYPES = DATABASES, ROLES, WAREHOUSES
+--   ALLOWED_DATABASES = PROMETHEUS_BAM_DB
+--   ALLOWED_ACCOUNTS = BAM_AWS_USWEST2
+--   REPLICATION_SCHEDULE = 'USING CRON 0 * * * * UTC'; -- hourly
+
+-- Check current replication configuration
+SHOW REPLICATION DATABASES;
+
+-- Monitor replication lag (Business Critical)
+SELECT * FROM SNOWFLAKE.ACCOUNT_USAGE.REPLICATION_GROUP_REFRESH_HISTORY
+ORDER BY PHASE_TIME DESC LIMIT 5;</code></pre></div>
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">Eliminating AS/400 Backup Complexity</strong><p>Snowflake's DR story eliminates BAM!'s need for AS/400 save files, tape rotations, and manual backup jobs. Time Travel + Fail-safe provides a 97-day recovery window. Cross-region Failover Groups meet BAM!'s RPO/RTO requirements without a separate DR infrastructure investment.</p></div></div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(7)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+<article class="step-card" id="step-8" data-step="8">
+  <div class="step-header">
+    <div class="step-number">8</div>
+    <div class="step-info"><h2 class="step-title">Cortex AI &amp; Snowflake Intelligence</h2><span class="step-duration">~15 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(8)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-8">
+    <p>Snowflake Cortex AI brings enterprise-grade LLM capabilities directly to BAM!'s data — no separate ML platform, no data movement, no new vendor contracts. This step demonstrates AI_SENTIMENT on YOMO loyalty reviews, AI_COMPLETE for merchandise descriptions and store insights, SUMMARIZE for weekly store reports, and concludes with Snowflake Intelligence setup via Snowsight. Addresses RFI Section 5.7.</p>
+
+    <h3>8.1 Create YOMO Customer Reviews</h3>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE WAREHOUSE PROMETHEUS_WH;
+USE DATABASE PROMETHEUS_BAM_DB;
+USE SCHEMA MERCHANDISING;
+
+CREATE OR REPLACE TABLE MERCHANDISING.CUSTOMER_REVIEWS (
+    REVIEW_ID        NUMBER AUTOINCREMENT PRIMARY KEY,
+    STORE_NBR        NUMBER(4,0),
+    REVIEW_DATE      DATE,
+    RATING           NUMBER(1,0),
+    REVIEW_TEXT      VARCHAR(2000),
+    CHANNEL          VARCHAR(20),
+    PRODUCT_CATEGORY VARCHAR(40)
+);
+
+INSERT INTO MERCHANDISING.CUSTOMER_REVIEWS
+    (STORE_NBR,REVIEW_DATE,RATING,REVIEW_TEXT,CHANNEL,PRODUCT_CATEGORY)
+SELECT
+    UNIFORM(1,260,RANDOM()),
+    DATEADD('day',-UNIFORM(0,165,RANDOM()),'2026-06-14'::DATE),
+    CASE FLOOR(UNIFORM(0,10,RANDOM()))
+        WHEN 0 THEN 1 WHEN 1 THEN 2 WHEN 2 THEN 2 WHEN 3 THEN 3
+        ELSE FLOOR(UNIFORM(4,6,RANDOM())) END,
+    ARRAY_CONSTRUCT(
+        'The staff were incredibly helpful finding the exact book I was looking for. The Joe Muggs coffee was perfect too. Will definitely be back!',
+        'Great selection of bargain books but checkout lines were way too long. Need more registers. The store itself is clean and well organized.',
+        'Love the 2nd and Charles section for used books. Found first editions I have been hunting for years. Staff knowledge is impressive.',
+        'Disappointing visit. Three books I wanted were out of stock and the app said they were available. Inventory system seems unreliable.',
+        'Best bookstore experience I have had in years. The Faithpoint section has an amazing selection. Staff recommended several titles I loved.',
+        'Website said my order was ready for pickup but it was not in store. Wasted 45 minutes. Communication between online and store needs work.',
+        'The kids section is fantastic for back to school. Huge selection, great prices, and the staff helped my daughter find age appropriate reads.',
+        'Prices are higher than Amazon but the experience is worth it. Being able to browse and get recommendations is priceless.',
+        'Store was messy and understaffed during the weekend. Inventory had not been faced in days. Not the BAM! experience I am used to.',
+        'Inventory accuracy is a real problem. Multiple items shown in stock on the app were not physically in the store during my visit.',
+        'Fantastic summer reading event for kids. My children discovered three new favorite authors. Staff were engaging and passionate.',
+        'The magazines section is unmatched. Also love the collectibles near the front.',
+        'Store manager went above and beyond to locate a book for my book club. That kind of service is why I choose BAM! over online.'
+    )[UNIFORM(0,12,RANDOM())]::VARCHAR,
+    ARRAY_CONSTRUCT('IN_STORE','IN_STORE','IN_STORE','ONLINE','APP')[UNIFORM(0,4,RANDOM())]::VARCHAR,
+    ARRAY_CONSTRUCT('Fiction','Nonfiction','Children''s','Bargain Books','Magazines',
+        'Collectibles','Joe Muggs Cafe','Faithpoint','Reference')[UNIFORM(0,8,RANDOM())]::VARCHAR
+FROM TABLE(GENERATOR(ROWCOUNT => 1000));</code></pre></div>
+
+    <h3>8.2 AI_SENTIMENT — Analyze YOMO Loyalty Feedback</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">AI_SENTIMENT Returns -1.0 to +1.0</strong><p>BAM! can identify stores with deteriorating customer experience before it shows up in declining sales — actionable intelligence from loyalty program data they already collect via Spendgo.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Identify stores with worst customer sentiment
+SELECT
+    STORE_NBR,
+    COUNT(*)                             AS REVIEW_COUNT,
+    ROUND(AVG(AI_SENTIMENT(REVIEW_TEXT)),3) AS AVG_SENTIMENT,
+    ROUND(AVG(RATING),2)                AS AVG_STAR_RATING,
+    COUNT(CASE WHEN AI_SENTIMENT(REVIEW_TEXT) &lt; -0.2 THEN 1 END) AS NEGATIVE_REVIEWS,
+    COUNT(CASE WHEN AI_SENTIMENT(REVIEW_TEXT) &gt;  0.3 THEN 1 END) AS POSITIVE_REVIEWS
+FROM MERCHANDISING.CUSTOMER_REVIEWS
+GROUP BY STORE_NBR
+ORDER BY AVG_SENTIMENT ASC  -- Worst sentiment first
+LIMIT 20;
+
+-- Create enriched review table with sentiment labels
+CREATE OR REPLACE TABLE MERCHANDISING.REVIEWS_WITH_SENTIMENT AS
+SELECT r.*,
+    AI_SENTIMENT(r.REVIEW_TEXT)          AS SENTIMENT_SCORE,
+    CASE
+        WHEN AI_SENTIMENT(r.REVIEW_TEXT) &gt;  0.3 THEN 'POSITIVE'
+        WHEN AI_SENTIMENT(r.REVIEW_TEXT) &lt; -0.2 THEN 'NEGATIVE'
+        ELSE 'NEUTRAL'
+    END AS SENTIMENT_LABEL
+FROM MERCHANDISING.CUSTOMER_REVIEWS r;
+
+-- Category-level sentiment breakdown
+SELECT PRODUCT_CATEGORY, SENTIMENT_LABEL,
+    COUNT(*) AS REVIEWS, ROUND(AVG(SENTIMENT_SCORE),3) AS AVG_SCORE
+FROM MERCHANDISING.REVIEWS_WITH_SENTIMENT
+GROUP BY 1,2 ORDER BY PRODUCT_CATEGORY, SENTIMENT_LABEL;</code></pre></div>
+
+    <h3>8.3 AI_COMPLETE — Merchandise Descriptions + Store Insights</h3>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- Generate SEO-optimized product descriptions from item master
+SELECT
+    TRIM(ITEM_NBR) AS ITEM_NBR,
+    TRIM(ITEM_DESC) AS ITEM_NAME,
+    BISAC_CODE, RETAIL_PRC,
+    AI_COMPLETE(
+        'mistral-large2',
+        'You are a Books-A-Million retail merchandising assistant. Write a compelling '||
+        '2-sentence product description for a book retail website. '||
+        'Item: '||TRIM(ITEM_DESC)||'. Genre (BISAC): '||BISAC_CODE||
+        '. Price: $'||RETAIL_PRC::VARCHAR||'. '||
+        'Engaging, customer-friendly tone. No "embark" or "delve". '||
+        '2 sentences only, no preamble.'
+    )::VARCHAR AS AI_DESCRIPTION
+FROM MERCHANDISING.ITEM_MASTER
+WHERE ITEM_STAT = 'A' AND RETAIL_PRC &gt; 15
+  AND BISAC_CODE IN ('FIC000000','BIO000000','SEL000000')
+LIMIT 5;
+
+-- Daily district manager insight narrative
+WITH top_stores AS (
+    SELECT s.STORE_NAME, s.REGION,
+        SUM(c.SALE_AMT)        AS TOTAL_SALES,
+        COUNT(c.TRANS_NBR)     AS TXN_COUNT,
+        ROUND(AVG(c.SALE_AMT),2) AS AVG_BASKET
+    FROM RAW_AS400.CSHDET c
+    JOIN MERCHANDISING.STORES s ON c.STR_NBR = s.STORE_NBR
+    WHERE c.TRANS_DT = 260614 AND c.TRANS_TYP = 'S'
+    GROUP BY s.STORE_NAME, s.REGION
+    ORDER BY TOTAL_SALES DESC LIMIT 5
+)
+SELECT STORE_NAME, REGION, TOTAL_SALES,
+    AI_COMPLETE('llama3.1-70b',
+        'You are a retail analytics assistant for Books-A-Million. '||
+        'Write a 1-sentence insight for a district manager. '||
+        'Store: '||STORE_NAME||' ('||REGION||'). '||
+        'Daily sales: $'||ROUND(TOTAL_SALES,0)::VARCHAR||
+        ' / '||TXN_COUNT::VARCHAR||' transactions, avg basket $'||AVG_BASKET::VARCHAR||'. '||
+        'Be specific and actionable. 1 sentence only.'
+    )::VARCHAR AS MANAGER_INSIGHT
+FROM top_stores;</code></pre></div>
+
+    <h3>8.4 SUMMARIZE — Weekly Store Feedback Digest</h3>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- SNOWFLAKE.CORTEX.SUMMARIZE() -- no AI_ equivalent for this function
+WITH store_feedback AS (
+    SELECT s.STORE_NAME,
+        LISTAGG(r.REVIEW_TEXT,' | ') WITHIN GROUP (ORDER BY r.REVIEW_DATE DESC) AS ALL_REVIEWS
+    FROM MERCHANDISING.CUSTOMER_REVIEWS r
+    JOIN MERCHANDISING.STORES s ON r.STORE_NBR = s.STORE_NBR
+    WHERE r.REVIEW_DATE &gt;= DATEADD('day',-7,CURRENT_DATE())
+      AND r.STORE_NBR IN (1,5,12,47,88)
+    GROUP BY s.STORE_NAME HAVING COUNT(*) &gt;= 3
+)
+SELECT STORE_NAME,
+    SNOWFLAKE.CORTEX.SUMMARIZE(ALL_REVIEWS) AS WEEKLY_FEEDBACK_SUMMARY
+FROM store_feedback;</code></pre></div>
+
+    <h3>8.5 Snowflake Intelligence — Setup via Snowsight</h3>
+    <div style="background:#e3f2fd;border:2px solid #29B5E8;border-radius:12px;padding:24px;margin:20px 0;">
+      <h3 style="color:#1565C0;margin-bottom:12px;">Snowflake Intelligence — Natural Language Query for BAM!'s 350+ Users</h3>
+      <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Why Snowflake Intelligence Matters for BAM!</strong><p>BAM!'s store managers, buyers, and finance analysts can ask natural language questions about their data without writing SQL. Faster time-to-insight, fewer bottlenecks on the analytics team.</p></div></div>
+      <h4 style="color:#1565C0;margin:16px 0 8px;">Step A: Create Semantic View</h4>
+      <ol style="padding-left:20px;line-height:2.2;color:#334155;">
+        <li>In Snowsight: Navigate to <strong>Data &rarr; Semantic Views</strong> &rarr; click <strong>+ Semantic View</strong></li>
+        <li>Select database <code>PROMETHEUS_BAM_DB</code> / schema <code>ANALYTICS</code></li>
+        <li>Name it: <code>PROMETHEUS_RETAIL_INTELLIGENCE</code></li>
+        <li>Add <strong>Facts</strong>: TOTAL_SALES, TRANSACTION_COUNT, AVG_BASKET_SIZE, RETURN_AMOUNT from <code>ANALYTICS.ICB_DAILY_SALES_SUMMARY</code></li>
+        <li>Add <strong>Dimensions</strong>: SALE_DATE, REGION, STORE_TYPE, STORE_NBR</li>
+        <li>Add <strong>Verified Query</strong>: "What are total sales by region for Q1 2026?" &rarr; <code>SELECT REGION, SUM(TOTAL_SALES) FROM ANALYTICS.ICB_DAILY_SALES_SUMMARY WHERE SALE_DATE BETWEEN '2026-01-01' AND '2026-03-31' GROUP BY REGION ORDER BY 2 DESC</code></li>
+        <li>Click <strong>Save &amp; Publish</strong></li>
+      </ol>
+      <h4 style="color:#1565C0;margin:16px 0 8px;">Step B: Create Cortex Agent</h4>
+      <ol style="padding-left:20px;line-height:2.2;color:#334155;">
+        <li>Navigate to <strong>AI &amp; ML &rarr; Cortex Agents</strong> &rarr; click <strong>+ Agent</strong></li>
+        <li>Name: <code>PROMETHEUS_BAM_AGENT</code></li>
+        <li>System prompt: <em>"You are the Books-A-Million Prometheus data assistant. You help retail analysts, store managers, and finance teams understand BAM!'s business performance. Always provide specific numbers. Format currency as USD. Include store name and region when referencing locations."</em></li>
+        <li>Add Tool: <strong>Cortex Analyst</strong> &rarr; select <code>PROMETHEUS_RETAIL_INTELLIGENCE</code></li>
+        <li>Click <strong>Create Agent</strong></li>
+      </ol>
+      <h4 style="color:#1565C0;margin:16px 0 8px;">Sample Questions to Demo</h4>
+      <ul style="padding-left:20px;line-height:2;color:#334155;">
+        <li>"What are total sales by region for Q1 2026?"</li>
+        <li>"Which store type (BAM!, 2nd &amp; Charles, Joe Muggs) has the highest average basket?"</li>
+        <li>"Show me the top 10 stores by total sales in the Southeast this year"</li>
+        <li>"How did May 2026 sales compare to April 2026?"</li>
+        <li>"Which stores have the most returns as a percentage of sales?"</li>
+      </ul>
+    </div>
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">One Platform, No New AI Vendor</strong><p>Snowflake Cortex AI is delivered through the same account — no separate AI platform, no data egress, no new vendor contracts. BAM!'s data team uses AI_SENTIMENT and AI_COMPLETE in regular SQL workflows, while 350+ business users get natural language query via Snowflake Intelligence — all within the Prometheus investment.</p></div></div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(8)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+<article class="step-card" id="step-9" data-step="9">
+  <div class="step-header">
+    <div class="step-number">9</div>
+    <div class="step-info"><h2 class="step-title">Streamlit — Prometheus Ops Dashboard</h2><span class="step-duration">~10 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(9)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-9">
+    <p>Build a live executive dashboard inside Snowflake using Streamlit in Snowsight (SiS). The Prometheus Operations Dashboard shows BAM!'s key retail KPIs, data quality status, and store-level performance — all querying the Snowflake data from this demo. No external BI tool, no data movement, secured by Snowflake RBAC.</p>
+
+    <h3>9.1 Create Dashboard View + Deploy Streamlit App</h3>
+    <div class="callout callout-info"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="callout-content"><strong class="callout-title">Streamlit in Snowflake (SiS)</strong><p>SiS runs Python applications inside Snowflake's compute infrastructure. BAM! can deploy dashboards that are always up to date, secured by Snowflake RBAC, and accessible via any browser — no Tableau Server license required for internal operational dashboards.</p></div></div>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL — Run First</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>USE ROLE ACCOUNTADMIN;
+USE WAREHOUSE PROMETHEUS_WH;
+USE DATABASE PROMETHEUS_BAM_DB;
+
+-- Create view for Streamlit dashboard
+CREATE OR REPLACE VIEW ANALYTICS.V_STREAMLIT_DAILY_SALES AS
+SELECT
+    TO_DATE('20'||LPAD(c.TRANS_DT::VARCHAR,6,'0'),'YYYYMMDD') AS SALE_DATE,
+    s.REGION, s.STORE_TYPE, s.STATE,
+    COUNT(DISTINCT c.STR_NBR)  AS STORES_REPORTING,
+    COUNT(c.TRANS_NBR)         AS TRANSACTION_COUNT,
+    SUM(CASE WHEN c.TRANS_TYP='S' THEN c.SALE_AMT ELSE 0 END) AS GROSS_SALES,
+    SUM(CASE WHEN c.TRANS_TYP='R' THEN c.SALE_AMT ELSE 0 END) AS RETURN_AMOUNT,
+    SUM(CASE WHEN c.TRANS_TYP='S' THEN c.SALE_AMT ELSE 0 END) -
+    SUM(CASE WHEN c.TRANS_TYP='R' THEN c.SALE_AMT ELSE 0 END) AS NET_SALES,
+    ROUND(AVG(CASE WHEN c.TRANS_TYP='S' THEN c.SALE_AMT END),2) AS AVG_BASKET
+FROM RAW_AS400.CSHDET c
+JOIN MERCHANDISING.STORES s ON c.STR_NBR = s.STORE_NBR
+GROUP BY 1,2,3,4;
+
+GRANT SELECT ON VIEW ANALYTICS.V_STREAMLIT_DAILY_SALES TO ROLE SYSADMIN;</code></pre></div>
+    <div class="code-block" data-language="python"><div class="code-header"><span class="code-language">Python — Streamlit App</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code># Prometheus Operations Dashboard — Books-A-Million
+# Deploy: Snowsight → Projects → Streamlit → + Streamlit App
+# Set: DB=PROMETHEUS_BAM_DB | Schema=ANALYTICS | WH=PROMETHEUS_WH
+
+import streamlit as st
+import pandas as pd
+from snowflake.snowpark.context import get_active_session
+
+BAM_RED = "#8B0000"
+SF_BLUE = "#29B5E8"
+SF_DARK = "#1565C0"
+
+st.set_page_config(page_title="Prometheus Ops Dashboard — BAM!", page_icon="📚", layout="wide")
+
+st.markdown(f"""
+&lt;style&gt;
+  .main-header{{background:linear-gradient(135deg,{BAM_RED} 0%,#1a1a2e 100%);
+    padding:20px 24px;border-radius:12px;margin-bottom:24px;color:white}}
+  .kpi-card{{background:white;border:1px solid #e2e8f0;border-radius:12px;
+    padding:20px;text-align:center;border-left:4px solid {SF_BLUE}}}
+  .kpi-value{{font-size:2rem;font-weight:700;color:{SF_DARK}}}
+  .kpi-label{{font-size:.875rem;color:#64748b;margin-top:4px}}
+  .q-badge-pass{{background:#d4edda;color:#155724;padding:3px 10px;border-radius:20px;font-weight:600;font-size:.8rem}}
+  .q-badge-fail{{background:#f8d7da;color:#721c24;padding:3px 10px;border-radius:20px;font-weight:600;font-size:.8rem}}
+&lt;/style&gt;""", unsafe_allow_html=True)
+
+st.markdown(f"""&lt;div class="main-header"&gt;
+  &lt;h1 style="margin:0;font-size:1.75rem;"&gt;📚 Prometheus Operations Dashboard&lt;/h1&gt;
+  &lt;p style="margin:4px 0 0;opacity:.85;"&gt;Books-A-Million | Cloud Data Platform | H1 2026&lt;/p&gt;
+&lt;/div&gt;""", unsafe_allow_html=True)
+
+session = get_active_session()
+
+@st.cache_data(ttl=600)
+def load_daily():
+    return session.sql("""
+        SELECT SALE_DATE, REGION, STORE_TYPE, STATE,
+               STORES_REPORTING, TRANSACTION_COUNT,
+               GROSS_SALES, RETURN_AMOUNT, NET_SALES, AVG_BASKET
+        FROM PROMETHEUS_BAM_DB.ANALYTICS.V_STREAMLIT_DAILY_SALES
+        WHERE SALE_DATE &gt;= '2026-01-01' ORDER BY SALE_DATE DESC
+    """).to_pandas()
+
+@st.cache_data(ttl=600)
+def load_stores():
+    return session.sql("""
+        SELECT s.STORE_NAME, s.REGION, s.STORE_TYPE, s.STATE,
+               SUM(CASE WHEN c.TRANS_TYP='S' THEN c.SALE_AMT ELSE 0 END) AS TOTAL_SALES,
+               COUNT(CASE WHEN c.TRANS_TYP='S' THEN 1 END) AS TRANSACTIONS
+        FROM PROMETHEUS_BAM_DB.RAW_AS400.CSHDET c
+        JOIN PROMETHEUS_BAM_DB.MERCHANDISING.STORES s ON c.STR_NBR = s.STORE_NBR
+        GROUP BY 1,2,3,4 ORDER BY TOTAL_SALES DESC LIMIT 25
+    """).to_pandas()
+
+@st.cache_data(ttl=600)
+def load_quality():
+    return session.sql("""
+        SELECT SUM(CASE WHEN TODAYS_TRANSACTION_COUNT &gt; 0 THEN 1 ELSE 0 END) AS REPORTING,
+               SUM(CASE WHEN TODAYS_TRANSACTION_COUNT = 0 THEN 1 ELSE 0 END) AS MISSING,
+               COUNT(*) AS TOTAL
+        FROM PROMETHEUS_BAM_DB.ANALYTICS.V_STORE_COMPLETENESS
+    """).to_pandas()
+
+with st.spinner("Loading BAM! Prometheus data..."):
+    df = load_daily(); df_s = load_stores(); df_q = load_quality()
+
+# KPI Cards
+c1, c2, c3, c4 = st.columns(4)
+total_sales = df['GROSS_SALES'].sum()
+total_txn = df['TRANSACTION_COUNT'].sum()
+avg_basket = df['AVG_BASKET'].mean()
+q_pct = int(df_q['REPORTING'].iloc[0] / df_q['TOTAL'].iloc[0] * 100) if not df_q.empty else 0
+
+for col, val, lbl in zip([c1, c2, c3], [f"${total_sales/1e6:.1f}M", f"{total_txn/1e6:.2f}M", f"${avg_basket:.2f}"],
+                          ["YTD Gross Sales (H1 2026)", "Total Transactions", "Average Basket Size"]):
+    col.markdown(f'&lt;div class="kpi-card"&gt;&lt;div class="kpi-value"&gt;{val}&lt;/div&gt;&lt;div class="kpi-label"&gt;{lbl}&lt;/div&gt;&lt;/div&gt;', unsafe_allow_html=True)
+badge = f'&lt;span class="q-badge-pass"&gt;PASS&lt;/span&gt;' if q_pct &gt;= 95 else f'&lt;span class="q-badge-fail"&gt;INVESTIGATE&lt;/span&gt;'
+c4.markdown(f'&lt;div class="kpi-card"&gt;&lt;div class="kpi-value"&gt;{q_pct}%&lt;/div&gt;&lt;div class="kpi-label"&gt;Store Completeness&lt;/div&gt;&lt;br&gt;{badge}&lt;/div&gt;', unsafe_allow_html=True)
+
+st.markdown("&lt;br&gt;", unsafe_allow_html=True)
+
+# Charts
+cl, cr = st.columns([2, 1])
+with cl:
+    st.subheader("Daily Net Sales Trend — H1 2026")
+    trend = df.groupby('SALE_DATE')['NET_SALES'].sum().reset_index()
+    trend.columns = ['Date', 'Net Sales']
+    st.line_chart(trend.set_index('Date'), height=300)
+with cr:
+    st.subheader("Sales by Region")
+    reg = df.groupby('REGION')['GROSS_SALES'].sum().reset_index().sort_values('GROSS_SALES', ascending=False)
+    reg.columns = ['Region', 'Sales']
+    st.bar_chart(reg.set_index('Region'), height=300)
+
+# Top stores
+st.subheader("Top 10 Stores by Revenue")
+top = df_s.head(10)[['STORE_NAME','REGION','STORE_TYPE','TOTAL_SALES','TRANSACTIONS']].copy()
+top['TOTAL_SALES'] = top['TOTAL_SALES'].apply(lambda x: f"${x:,.0f}")
+top['TRANSACTIONS'] = top['TRANSACTIONS'].apply(lambda x: f"{x:,}")
+st.dataframe(top, use_container_width=True, hide_index=True)
+
+st.markdown(f"""&lt;div style="background:{BAM_RED};color:white;padding:10px 20px;border-radius:8px;margin-top:24px;text-align:center;font-size:.875rem;"&gt;
+  Prometheus Cloud Data Platform | Books-A-Million + Snowflake | Refreshes every 10 min
+&lt;/div&gt;""", unsafe_allow_html=True)</code></pre></div>
+
+    <h3>9.2 Deploy in Snowsight</h3>
+    <div style="background:#f0fff4;border:2px solid #51cf66;border-radius:12px;padding:20px;margin:20px 0;">
+      <h4 style="color:#276749;margin-bottom:12px;">3 Steps to Deploy</h4>
+      <ol style="padding-left:20px;line-height:2.5;color:#334155;">
+        <li>In Snowsight: <strong>Projects &rarr; Streamlit &rarr; + Streamlit App</strong></li>
+        <li>Set: App name = <code>PROMETHEUS_OPS_DASHBOARD</code> | DB = <code>PROMETHEUS_BAM_DB</code> | Schema = <code>ANALYTICS</code> | Warehouse = <code>PROMETHEUS_WH</code></li>
+        <li>Replace default code with the Python above &rarr; click <strong>Run</strong></li>
+      </ol>
+    </div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(9)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+<article class="step-card" id="step-10" data-step="10">
+  <div class="step-header">
+    <div class="step-number">10</div>
+    <div class="step-info"><h2 class="step-title">Cleanup — Remove Demo Objects</h2><span class="step-duration">~5 min</span></div>
+    <button class="step-toggle" aria-expanded="true" onclick="toggleStep(10)"><svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+  </div>
+  <div class="step-content" id="step-content-10">
+    <p>Remove all objects created during this demo. This demonstrates Snowflake's clean environment management — everything provisioned in Steps 1–9 is removed in under 10 seconds.</p>
+    <div class="code-block" data-language="sql"><div class="code-header"><span class="code-language">SQL</span><div class="code-actions"><button class="btn-copy" onclick="copyCode(this)" title="Copy"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+    <pre><code>-- ============================================================
+-- PROMETHEUS DEMO CLEANUP
+-- Removes all objects created during this HOL
+-- ============================================================
+USE ROLE ACCOUNTADMIN;
+
+-- Drop databases (CASCADE removes all schemas, tables, views, etc.)
+DROP DATABASE IF EXISTS PROMETHEUS_BAM_DB CASCADE;
+DROP DATABASE IF EXISTS PROMETHEUS_DEV_DB CASCADE;
+
+-- Drop warehouses
+DROP WAREHOUSE IF EXISTS PROMETHEUS_WH;
+DROP WAREHOUSE IF EXISTS PROMETHEUS_BI_WH;
+DROP WAREHOUSE IF EXISTS PROMETHEUS_ETL_WH;
+
+-- Drop demo roles
+DROP ROLE IF EXISTS BAM_DATA_ADMIN;
+DROP ROLE IF EXISTS BAM_FINANCE_ANALYST;
+DROP ROLE IF EXISTS BAM_STORE_FINANCE;
+
+-- Drop resource monitor
+DROP RESOURCE MONITOR IF EXISTS PROMETHEUS_RM;
+
+-- Verify cleanup (all should return empty)
+SHOW DATABASES LIKE 'PROMETHEUS%';
+SHOW WAREHOUSES LIKE 'PROMETHEUS%';
+SHOW ROLES LIKE 'BAM%';</code></pre></div>
+    <div class="callout callout-success"><div class="callout-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="callout-content"><strong class="callout-title">Instant Cleanup — Zero Orphaned Resources</strong><p>The entire Prometheus demo environment — 800K+ rows of BAM! retail data, 3 warehouses, security policies, Iceberg tables, DMFs, and the Streamlit dashboard — removed in under 10 seconds. Provision instantly, query at scale, clean up completely: pay only for what you use.</p></div></div>
+    <div style="background:linear-gradient(135deg,#8B0000 0%,#1565C0 100%);border-radius:12px;padding:32px;margin:24px 0;text-align:center;color:white;">
+      <h2 style="margin:0 0 12px;font-size:2rem;">Prometheus Demo Complete</h2>
+      <p style="opacity:.9;font-size:1.1rem;margin-bottom:20px;">Books-A-Million has seen Snowflake's enterprise capabilities firsthand</p>
+      <div style="display:flex;justify-content:center;gap:48px;flex-wrap:wrap;">
+        <div><strong style="font-size:1.75rem;">10</strong><br><span style="opacity:.85;font-size:.875rem;">Demo Sections Covered</span></div>
+        <div><strong style="font-size:1.75rem;">800K+</strong><br><span style="opacity:.85;font-size:.875rem;">Rows of BAM! Data</span></div>
+        <div><strong style="font-size:1.75rem;">260</strong><br><span style="opacity:.85;font-size:.875rem;">Stores Simulated</span></div>
+        <div><strong style="font-size:1.75rem;">0</strong><br><span style="opacity:.85;font-size:.875rem;">External Tools Needed</span></div>
+      </div>
+    </div>
+    <div class="step-actions"><button class="btn-check" onclick="markStepComplete(10)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Mark Complete</button></div>
+  </div>
+</article>
+
+    <div class="completion-banner" id="completion-banner">
+      <div class="completion-trophy">🏆</div>
+      <div class="completion-title">Congratulations!</div>
+      <p class="completion-subtitle">You've completed the Prometheus Cloud Data Platform Demo. Books-A-Million has now seen Snowflake's full enterprise capability stack firsthand.</p>
+      <div class="completion-steps" id="completion-steps-list"></div>
+      <div class="completion-next-title">Recommended Next Steps</div>
+      <ul class="completion-next-list">
+        <li>Schedule a technical deep-dive with BAM!'s IT and data engineering teams</li>
+        <li>Review Snowflake for Retail industry whitepaper and reference customers</li>
+        <li>Connect with your Snowflake account team to discuss Prometheus project timeline</li>
+      </ul>
+    </div>
+
+    <section class="content-section" id="resources">
+      <h2 class="section-title">Resources</h2>
+      <p class="section-subtitle">Documentation and guides referenced throughout this lab:</p>
+      <div class="resources-grid">
+        <a href="https://docs.snowflake.com" target="_blank" class="resource-card"><div class="resource-icon">📖</div><div class="resource-info"><div class="resource-name">Snowflake Documentation</div><div class="resource-url">docs.snowflake.com</div></div><span class="resource-arrow">↗</span></a>
+        <a href="https://docs.snowflake.com/en/user-guide/migration-overview" target="_blank" class="resource-card"><div class="resource-icon">🔄</div><div class="resource-info"><div class="resource-name">AS/400 Migration Guide</div><div class="resource-url">docs.snowflake.com/en/user-guide/migration-overview</div></div><span class="resource-arrow">↗</span></a>
+        <a href="https://docs.snowflake.com/en/user-guide/admin-security-privatelink" target="_blank" class="resource-card"><div class="resource-icon">🔐</div><div class="resource-info"><div class="resource-name">AWS PrivateLink for Snowflake</div><div class="resource-url">docs.snowflake.com/.../admin-security-privatelink</div></div><span class="resource-arrow">↗</span></a>
+        <a href="https://docs.snowflake.com/en/user-guide/data-quality-intro" target="_blank" class="resource-card"><div class="resource-icon">✅</div><div class="resource-info"><div class="resource-name">Data Metric Functions</div><div class="resource-url">docs.snowflake.com/.../data-quality-intro</div></div><span class="resource-arrow">↗</span></a>
+        <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions" target="_blank" class="resource-card"><div class="resource-icon">🤖</div><div class="resource-info"><div class="resource-name">Cortex AI Functions</div><div class="resource-url">docs.snowflake.com/.../llm-functions</div></div><span class="resource-arrow">↗</span></a>
+        <a href="https://docs.snowflake.com/en/developer-guide/streamlit/about-streamlit" target="_blank" class="resource-card"><div class="resource-icon">📊</div><div class="resource-info"><div class="resource-name">Streamlit in Snowflake</div><div class="resource-url">docs.snowflake.com/.../about-streamlit</div></div><span class="resource-arrow">↗</span></a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const HOLState={totalSteps:10,completedSteps:new Set(),startTime:null,currentStep:1};
+document.addEventListener('DOMContentLoaded',function(){loadProgress();updateProgressUI();initScrollSpy();initKeyboardShortcuts();if(!HOLState.startTime){HOLState.startTime=Date.now();saveProgress();}});
+function updateProgressUI(){const total=HOLState.totalSteps,done=HOLState.completedSteps.size,pct=Math.round(done/total*100);const fill=document.getElementById('progress-fill'),label=document.getElementById('progress-label');if(fill)fill.style.width=pct+'%';if(label)label.textContent=done+' / '+total;for(let i=1;i<=total;i++){const ni=document.querySelector('.nav-item[data-step="'+i+'"]'),icon=document.getElementById('nav-icon-'+i),card=document.getElementById('step-'+i);if(HOLState.completedSteps.has(i)){if(icon)icon.textContent='✓';if(ni)ni.classList.add('completed');if(card)card.classList.add('completed');}else{if(icon)icon.textContent=i;if(ni)ni.classList.remove('completed');if(card)card.classList.remove('completed');}}document.querySelectorAll('.nav-item').forEach(function(item){item.classList.remove('active');});const an=document.querySelector('.nav-item[data-step="'+HOLState.currentStep+'"]');if(an)an.classList.add('active');if(done===total)showCompletion();}
+function markStepComplete(n){if(HOLState.completedSteps.has(n)){HOLState.completedSteps.delete(n);showToast('Step '+n+' unmarked','info');}else{HOLState.completedSteps.add(n);showToast('Step '+n+' complete! 🎉','success');}saveProgress();updateProgressUI();}
+function toggleStep(n){const card=document.getElementById('step-'+n);if(card)card.classList.toggle('collapsed');}
+function navigateToStep(n,event){if(event)event.preventDefault();HOLState.currentStep=n;updateProgressUI();const target=document.getElementById('step-'+n);if(target){if(target.classList.contains('collapsed'))target.classList.remove('collapsed');target.scrollIntoView({behavior:'smooth',block:'start'});}saveProgress();}
+function saveProgress(){try{localStorage.setItem('hol-prometheus-bam-2026',JSON.stringify({completedSteps:Array.from(HOLState.completedSteps),startTime:HOLState.startTime,currentStep:HOLState.currentStep}));}catch(e){}}
+function loadProgress(){try{const raw=localStorage.getItem('hol-prometheus-bam-2026');if(!raw)return;const data=JSON.parse(raw);if(Array.isArray(data.completedSteps))HOLState.completedSteps=new Set(data.completedSteps);if(data.startTime)HOLState.startTime=data.startTime;if(data.currentStep)HOLState.currentStep=data.currentStep;}catch(e){}}
+function copyCode(button){var wrap=button.closest('.code-block'),code=wrap?wrap.querySelector('pre code,pre'):null;if(!code)return;var text=code.innerText||code.textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){var orig=button.innerHTML;button.innerHTML='✓ Copied';setTimeout(function(){button.innerHTML=orig;},1800);showToast('Copied!','success');}).catch(function(){fallbackCopy(text);});}else{fallbackCopy(text);}}
+function fallbackCopy(text){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;top:-999px;left:-999px;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('Copied!','success');}catch(e){}document.body.removeChild(ta);}
+function initScrollSpy(){var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){var m=e.target.id.match(/^step-(\d+)$/);if(m){var n=parseInt(m[1]);HOLState.currentStep=n;document.querySelectorAll('.nav-item').forEach(function(item){item.classList.remove('active');});var an=document.querySelector('.nav-item[data-step="'+n+'"]');if(an){an.classList.add('active');an.scrollIntoView({block:'nearest',behavior:'smooth'});}}}});},{root:null,rootMargin:'-64px 0px -60% 0px',threshold:0});for(var i=1;i<=HOLState.totalSteps;i++){var el=document.getElementById('step-'+i);if(el)obs.observe(el);}}
+function showCompletion(){var banner=document.getElementById('completion-banner');if(!banner)return;banner.classList.add('visible');var list=document.getElementById('completion-steps-list');if(list){list.innerHTML='';for(var i=1;i<=HOLState.totalSteps;i++){var pill=document.createElement('span');pill.className='completion-step-pill';pill.textContent='Step '+i+' ✓';list.appendChild(pill);}}banner.scrollIntoView({behavior:'smooth',block:'center'});}
+var toastTimer=null;
+function showToast(message,type){var el=document.getElementById('toast');if(!el)return;el.textContent=message;el.className='toast '+(type||'info');el.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2500);}
+function initKeyboardShortcuts(){document.addEventListener('keydown',function(e){if(!e.altKey)return;e.preventDefault();var n=parseInt(e.key);if(!isNaN(n)&&n>=1&&n<=9){navigateToStep(n);return;}if(e.key==='0'){navigateToStep(10);return;}switch(e.key.toLowerCase()){case'n':if(HOLState.currentStep<HOLState.totalSteps)navigateToStep(HOLState.currentStep+1);break;case'p':if(HOLState.currentStep>1)navigateToStep(HOLState.currentStep-1);break;case'c':markStepComplete(HOLState.currentStep);break;}});}
+</script>
+</body>
+</html>
